@@ -9,7 +9,8 @@ enum AppScreen: Equatable {
     case sessionComplete
 }
 
-/// Coordinates gameplay, Danish speech playback, gentle feedback, hints, and session continuity.
+/// Coordinates gameplay, Danish speech playback, gentle anti-mashing protection,
+/// hints, celebrations, and session continuity.
 @MainActor
 @Observable
 final class GameViewModel {
@@ -39,6 +40,17 @@ final class GameViewModel {
     private(set) var hintedTileID: UUID? = nil
     private(set) var hintedSlotIndex: Int? = nil
 
+    /// Tracks which tile ID occupies each filled slot so anti-mashing can gently pop the last letter back.
+    private var placedTileIDsBySlot: [Int: UUID] = [:]
+
+    /// Gentle anti-mashing state (stops blind left-to-right button-mashing without harsh buzzers/red X's).
+    private(set) var wrongStreakForCurrentSlot: Int = 0
+    private(set) var totalWrongTapsInRound: Int = 0
+    private(set) var isInputLocked: Bool = false
+    private(set) var isListenPauseActive: Bool = false
+    private(set) var encourageHintButton: Bool = false
+    private(set) var gentleGuidanceBanner: String? = nil
+
     /// Per-tile animation counters driving the gentle horizontal wrong-tap wiggle.
     private(set) var wiggleCounts: [UUID: CGFloat] = [:]
     /// Temporarily tints a gently-wiggling tile with warm honey (never harsh red).
@@ -59,6 +71,7 @@ final class GameViewModel {
     private var autoAdvanceTask: Task<Void, Never>?
     private var speakDelayTask: Task<Void, Never>?
     private var flashClearTask: Task<Void, Never>?
+    private var inputUnlockTask: Task<Void, Never>?
     private var lastPraisePhrase: String?
 
     init(
@@ -144,6 +157,7 @@ final class GameViewModel {
     /// Handles tapping a chunky letter tile below the slots.
     func tapTile(_ tile: LetterTile) {
         guard !isCelebratingWord,
+              !isInputLocked,
               !tile.isUsed,
               let word = currentWord,
               let targetSlot = activeSlotIndex else { return }
@@ -154,7 +168,7 @@ final class GameViewModel {
         if tile.letter == expectedLetters[targetSlot] {
             placeTile(tile, at: targetSlot)
         } else {
-            triggerGentleWiggle(for: tile)
+            handleWrongTap(on: tile)
         }
     }
 
@@ -174,14 +188,19 @@ final class GameViewModel {
             return
         }
 
+        // Release any listen-pause immediately when the child asks for a hint constructively.
+        inputUnlockTask?.cancel()
+        isInputLocked = false
+        isListenPauseActive = false
+        gentleGuidanceBanner = nil
+        encourageHintButton = false
+
         usedHintInCurrentRound = true
         hintTapTrigger += 1
 
         if hintedSlotIndex == targetSlot, hintedTileID != nil {
-            // Second tap on the same slot: fill in the letter automatically so the child never gets stuck.
             placeTile(matchingTile, at: targetSlot)
         } else {
-            // First tap: highlight the matching tile so the child gets to tap it themselves!
             withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                 hintedSlotIndex = targetSlot
                 hintedTileID = matchingTile.id
@@ -235,13 +254,21 @@ final class GameViewModel {
 
         autoAdvanceTask?.cancel()
         flashClearTask?.cancel()
+        inputUnlockTask?.cancel()
 
         withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
             placedLetters = Array(repeating: nil, count: word.uppercaseLetters.count)
+            placedTileIDsBySlot = [:]
             tiles = SessionPlanner.generateTiles(for: word)
             usedHintInCurrentRound = false
             hintedTileID = nil
             hintedSlotIndex = nil
+            wrongStreakForCurrentSlot = 0
+            totalWrongTapsInRound = 0
+            isInputLocked = false
+            isListenPauseActive = false
+            encourageHintButton = false
+            gentleGuidanceBanner = nil
             wiggleCounts = [:]
             softFlashTileID = nil
             isCelebratingWord = false
@@ -265,8 +292,12 @@ final class GameViewModel {
         withAnimation(.spring(response: 0.32, dampingFraction: 0.62)) {
             tiles[tileIndex].isUsed = true
             placedLetters[slotIndex] = tile.letter
+            placedTileIDsBySlot[slotIndex] = tile.id
             hintedTileID = nil
             hintedSlotIndex = nil
+            wrongStreakForCurrentSlot = 0
+            encourageHintButton = false
+            gentleGuidanceBanner = nil
         }
 
         correctTapTrigger += 1
@@ -276,9 +307,17 @@ final class GameViewModel {
         }
     }
 
-    private func triggerGentleWiggle(for tile: LetterTile) {
+    /// Gentle anti-mashing protection:
+    /// - Wrong #1 on a slot: gentle wiggle + 450ms settle cooldown (stops rapid speed-tapping).
+    /// - Wrong #2 on the same slot: reshuffles unused tiles + 1.2s listen pause while speaking the word again.
+    /// - Wrong #3 on the same slot: gently pops the last placed letter back (or resets word on repeated mashing),
+    ///   reshuffles tiles, repeats the word aloud, and pulses the lightbulb hint button.
+    private func handleWrongTap(on tile: LetterTile) {
         gentleWiggleTrigger += 1
+        wrongStreakForCurrentSlot += 1
+        totalWrongTapsInRound += 1
         softFlashTileID = tile.id
+        isInputLocked = true
 
         withAnimation(.easeInOut(duration: 0.36)) {
             wiggleCounts[tile.id, default: 0] += 1
@@ -294,14 +333,123 @@ final class GameViewModel {
                 }
             }
         }
+
+        let streak = wrongStreakForCurrentSlot
+        let totalWrong = totalWrongTapsInRound
+
+        inputUnlockTask?.cancel()
+        inputUnlockTask = Task { [weak self] in
+            guard let self else { return }
+
+            if streak == 1 {
+                try? await Task.sleep(for: .milliseconds(450))
+                guard !Task.isCancelled else { return }
+                self.isInputLocked = false
+                return
+            }
+
+            // Wait for the gentle wiggle to finish before shuffling/stepping back.
+            try? await Task.sleep(for: .milliseconds(360))
+            guard !Task.isCancelled else { return }
+
+            if streak == 2 {
+                withAnimation(.spring(response: 0.40, dampingFraction: 0.78)) {
+                    self.isListenPauseActive = true
+                    self.gentleGuidanceBanner = "👂 Lyt igen"
+                    self.reshuffleUnusedTiles()
+                }
+                if let word = self.currentWord {
+                    self.speechManager.speakWord(word)
+                }
+
+                try? await Task.sleep(for: .milliseconds(1050))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: 0.22)) {
+                    self.isInputLocked = false
+                    self.isListenPauseActive = false
+                    self.gentleGuidanceBanner = nil
+                }
+            } else {
+                // 3+ consecutive wrong guesses on the same slot: break brute-force guessing gently.
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.76)) {
+                    self.isListenPauseActive = true
+                    self.encourageHintButton = true
+                    self.gentleGuidanceBanner = "👂 Lyt og prøv igen"
+                    self.hintedTileID = nil
+                    self.hintedSlotIndex = nil
+
+                    if totalWrong >= 6 {
+                        self.returnAllPlacedLettersToTray()
+                    } else {
+                        self.returnLastPlacedLetterToTray()
+                    }
+                    self.reshuffleUnusedTiles()
+                    self.wrongStreakForCurrentSlot = 0
+                }
+                if let word = self.currentWord {
+                    self.speechManager.speakWord(word)
+                }
+
+                try? await Task.sleep(for: .milliseconds(1200))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: 0.22)) {
+                    self.isInputLocked = false
+                    self.isListenPauseActive = false
+                    self.gentleGuidanceBanner = nil
+                }
+            }
+        }
+    }
+
+    private func returnLastPlacedLetterToTray() {
+        guard let lastFilledSlot = placedLetters.lastIndex(where: { $0 != nil }) else { return }
+        placedLetters[lastFilledSlot] = nil
+        if let tileID = placedTileIDsBySlot.removeValue(forKey: lastFilledSlot),
+           let idx = tiles.firstIndex(where: { $0.id == tileID }) {
+            tiles[idx].isUsed = false
+        }
+    }
+
+    private func returnAllPlacedLettersToTray() {
+        for slot in placedLetters.indices {
+            placedLetters[slot] = nil
+        }
+        placedTileIDsBySlot.removeAll()
+        for idx in tiles.indices {
+            tiles[idx].isUsed = false
+        }
+    }
+
+    /// Shuffles all unused tiles among their tray slots so left-to-right guessing stops working.
+    private func reshuffleUnusedTiles() {
+        let unusedIndices = tiles.indices.filter { !tiles[$0].isUsed }
+        guard unusedIndices.count >= 2 else { return }
+
+        let originalIDs = unusedIndices.map { tiles[$0].id }
+        var pool = unusedIndices.map { tiles[$0] }
+
+        for _ in 0..<8 {
+            pool.shuffle()
+            if pool.map(\.id) != originalIDs { break }
+        }
+        if pool.map(\.id) == originalIDs {
+            pool.swapAt(0, 1)
+        }
+
+        for (offset, index) in unusedIndices.enumerated() {
+            tiles[index] = pool[offset]
+        }
     }
 
     private func handleWordCompleted() {
         guard let word = currentWord else { return }
 
+        // Words completed after a hint OR 3+ wrong guesses still reward the child warmly,
+        // but stay queued for natural repetition instead of counting as clean mastery.
+        let neededHelpOrGuessed = usedHintInCurrentRound || totalWrongTapsInRound >= 3
         let outcome = progressStore.recordWordCompleted(
             word: word,
-            usedHint: usedHintInCurrentRound
+            usedHint: neededHelpOrGuessed
         )
 
         completedCountInSession = currentRoundIndex + 1
@@ -330,6 +478,10 @@ final class GameViewModel {
 
         withAnimation(.spring(response: 0.42, dampingFraction: 0.68)) {
             isCelebratingWord = true
+            isInputLocked = false
+            isListenPauseActive = false
+            encourageHintButton = false
+            gentleGuidanceBanner = nil
             celebrationTrigger += 1
         }
 
@@ -368,5 +520,7 @@ final class GameViewModel {
         speakDelayTask = nil
         flashClearTask?.cancel()
         flashClearTask = nil
+        inputUnlockTask?.cancel()
+        inputUnlockTask = nil
     }
 }

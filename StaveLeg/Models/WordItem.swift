@@ -4,7 +4,6 @@ import SwiftUI
 enum WordCategory: String, CaseIterable, Codable, Identifiable {
     case skole
     case lego
-    case pokemon
     case stikbold
     case basketball
     case fodbold
@@ -20,7 +19,6 @@ enum WordCategory: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .skole: return "Skole"
         case .lego: return "Lego"
-        case .pokemon: return "Pokémon"
         case .stikbold: return "Stikbold"
         case .basketball: return "Basketball"
         case .fodbold: return "Fodbold"
@@ -35,19 +33,18 @@ enum WordCategory: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .skole: return "🏫"
         case .lego: return "🧱"
-        case .pokemon: return "⚡️"
         case .stikbold: return "🏐"
         case .basketball: return "🏀"
         case .fodbold: return "⚽️"
         case .braetspil: return "🎲"
         case .jul: return "🎄"
-        case .nisser: return "🧝"
+        case .nisser: return "🧑‍🎄"
         case .familie: return "👨‍👩‍👧‍👦"
         }
     }
 }
 
-/// Gradual difficulty tiers from phonetic 2–3 letter warm-up words to longer Danish compound words.
+/// Gradual difficulty tiers from phonetic 2–4 letter warm-up words to longer Danish compound words.
 enum DifficultyTier: Int, CaseIterable, Codable, Comparable, Identifiable {
     case tier1 = 1
     case tier2 = 2
@@ -123,7 +120,7 @@ struct WordItem: Identifiable, Hashable {
     /// Interest category.
     let category: WordCategory
     /// Optional pronunciation hint for `AVSpeechSynthesizer` (da-DK).
-    /// Leave `nil` to speak `word` directly. Useful for loanwords or names (e.g. "pokébold").
+    /// Leave `nil` to speak `word` directly.
     let spokenText: String?
 
     init(

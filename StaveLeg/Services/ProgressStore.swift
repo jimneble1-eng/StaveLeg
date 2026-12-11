@@ -78,10 +78,11 @@ final class ProgressStore {
 
     // MARK: - Queries & Thresholds
 
-    /// Number of mastered words needed in a tier to advance smoothly to the next tier (75%).
+    /// Number of mastered words needed in a tier to advance smoothly to the next tier.
+    /// Capped at 18 (~3–4 clean sessions) so large 60-word tiers still progress at a motivating pace.
     func masteryThreshold(for tier: DifficultyTier) -> Int {
         let count = WordBank.words(for: tier).count
-        return max(1, Int(ceil(Double(count) * 0.75)))
+        return min(18, max(1, Int(ceil(Double(count) * 0.75))))
     }
 
     /// Count of words in a given tier currently mastered without needing review.

@@ -105,6 +105,21 @@
     .btn-hint-active {
       box-shadow: 0 5px 0 #D18F14, 0 0 0 6px rgba(252, 194, 46, 0.42);
     }
+    .btn-hint-encourage {
+      box-shadow: 0 5px 0 #D18F14, 0 0 0 8px rgba(252, 194, 46, 0.52);
+      animation: hintEncourage 0.9s ease-in-out infinite;
+    }
+    @keyframes hintEncourage {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.11); }
+    }
+    .tile-tray.tray-listening {
+      opacity: 0.56;
+      pointer-events: none;
+    }
+    .tile-tray {
+      transition: opacity 0.2s ease;
+    }
 
     .btn-home-big {
       background: #FFFFFF;
@@ -773,7 +788,7 @@
     }
 
     // =========================================================================
-    // WordBank (exact 59-word mirror of StaveLeg/Data/WordBank.swift)
+    // WordBank (exact 240-word icon-validated mirror of StaveLeg/Data/WordBank.swift)
     // =========================================================================
     const TIER_META = {
       1: { title: "Niveau 1", subtitle: "Opvarmning · 2–4 bogstaver (lydrette)", color: "#3DBD75" },
@@ -783,78 +798,259 @@
     };
 
     const CATEGORY_NAMES = {
-      skole: "Skole", lego: "Lego", pokemon: "Pokémon", stikbold: "Stikbold",
+      skole: "Skole", lego: "Lego", stikbold: "Stikbold",
       basketball: "Basketball", fodbold: "Fodbold", braetspil: "Brætspil",
       jul: "Jul", nisser: "Nisser", familie: "Familie"
     };
 
     const WORD_BANK = [
-      // Tier 1 (13 words, 0 distractors)
-      { word: "is",   emoji: "🍦", tier: 1, category: "familie" },
-      { word: "mor",  emoji: "👩", tier: 1, category: "familie" },
-      { word: "far",  emoji: "👨", tier: 1, category: "familie" },
-      { word: "jul",  emoji: "🎄", tier: 1, category: "jul" },
-      { word: "mål",  emoji: "🥅", tier: 1, category: "fodbold" },
-      { word: "sne",  emoji: "❄️", tier: 1, category: "jul" },
-      { word: "kat",  emoji: "🐱", tier: 1, category: "familie" },
-      { word: "bil",  emoji: "🚗", tier: 1, category: "lego" },
-      { word: "bog",  emoji: "📖", tier: 1, category: "skole" },
-      { word: "hus",  emoji: "🏠", tier: 1, category: "lego" },
-      { word: "sol",  emoji: "☀️", tier: 1, category: "skole" },
-      { word: "lys",  emoji: "🕯️", tier: 1, category: "jul" },
+      // Tier 1 (60 words, 0 distractors)
+      { word: "is", emoji: "🍦", tier: 1, category: "familie" },
+      { word: "mor", emoji: "👩", tier: 1, category: "familie" },
+      { word: "far", emoji: "👨", tier: 1, category: "familie" },
+      { word: "jul", emoji: "🎄🎁", tier: 1, category: "jul" },
+      { word: "mål", emoji: "🥅", tier: 1, category: "fodbold" },
+      { word: "bil", emoji: "🚗", tier: 1, category: "lego" },
+      { word: "bog", emoji: "📖", tier: 1, category: "skole" },
+      { word: "sne", emoji: "❄️", tier: 1, category: "jul" },
+      { word: "kat", emoji: "🐱", tier: 1, category: "familie" },
+      { word: "sol", emoji: "☀️", tier: 1, category: "skole" },
+      { word: "tog", emoji: "🚂", tier: 1, category: "lego" },
+      { word: "hus", emoji: "🏠", tier: 1, category: "familie" },
+      { word: "sko", emoji: "👟", tier: 1, category: "fodbold" },
+      { word: "lys", emoji: "🕯️", tier: 1, category: "jul" },
+      { word: "ræv", emoji: "🦊", tier: 1, category: "nisser" },
+      { word: "fly", emoji: "✈️", tier: 1, category: "lego" },
+      { word: "ur", emoji: "🕐", tier: 1, category: "skole" },
+      { word: "ko", emoji: "🐄", tier: 1, category: "familie" },
+      { word: "bi", emoji: "🐝", tier: 1, category: "skole" },
+      { word: "æg", emoji: "🥚", tier: 1, category: "familie" },
+      { word: "fe", emoji: "🧚", tier: 1, category: "braetspil" },
+      { word: "båd", emoji: "⛵️", tier: 1, category: "lego" },
+      { word: "ben", emoji: "🦵", tier: 1, category: "fodbold" },
+      { word: "ski", emoji: "🎿", tier: 1, category: "stikbold" },
+      { word: "mus", emoji: "🐭", tier: 1, category: "familie" },
+      { word: "frø", emoji: "🐸", tier: 1, category: "skole" },
+      { word: "haj", emoji: "🦈", tier: 1, category: "lego" },
+      { word: "hat", emoji: "🎩", tier: 1, category: "braetspil" },
+      { word: "sur", emoji: "😠", tier: 1, category: "nisser" },
+      { word: "fod", emoji: "🦶", tier: 1, category: "fodbold" },
+      { word: "bue", emoji: "🏹", tier: 1, category: "stikbold" },
+      { word: "and", emoji: "🦆", tier: 1, category: "familie" },
+      { word: "bus", emoji: "🚌", tier: 1, category: "skole" },
+      { word: "abe", emoji: "🐒", tier: 1, category: "lego" },
+      { word: "løb", emoji: "🏃", tier: 1, category: "fodbold" },
+      { word: "ild", emoji: "🔥", tier: 1, category: "stikbold" },
+      { word: "ost", emoji: "🧀", tier: 1, category: "familie" },
+      { word: "sky", emoji: "☁️", tier: 1, category: "skole" },
+      { word: "ulv", emoji: "🐺", tier: 1, category: "lego" },
+      { word: "ked", emoji: "😢", tier: 1, category: "nisser" },
+      { word: "ske", emoji: "🥄", tier: 1, category: "familie" },
+      { word: "træ", emoji: "🌳", tier: 1, category: "skole" },
+      { word: "bro", emoji: "🌉", tier: 1, category: "lego" },
+      { word: "dør", emoji: "🚪", tier: 1, category: "familie" },
+      { word: "lyn", emoji: "⚡️", tier: 1, category: "skole" },
+      { word: "øje", emoji: "👁️", tier: 1, category: "familie" },
+      { word: "orm", emoji: "🪱", tier: 1, category: "skole" },
+      { word: "øre", emoji: "👂", tier: 1, category: "familie" },
+      { word: "rød", emoji: "🔴", tier: 1, category: "skole" },
+      { word: "blå", emoji: "🔵", tier: 1, category: "skole" },
+      { word: "gul", emoji: "🟡", tier: 1, category: "skole" },
       { word: "spil", emoji: "🎮", tier: 1, category: "braetspil" },
+      { word: "hund", emoji: "🐶", tier: 1, category: "familie" },
+      { word: "saks", emoji: "✂️", tier: 1, category: "skole" },
+      { word: "hval", emoji: "🐳", tier: 1, category: "lego" },
+      { word: "fisk", emoji: "🐟", tier: 1, category: "familie" },
+      { word: "sten", emoji: "🪨", tier: 1, category: "skole" },
+      { word: "telt", emoji: "⛺️", tier: 1, category: "lego" },
+      { word: "seng", emoji: "🛏️", tier: 1, category: "familie" },
+      { word: "grøn", emoji: "🟢", tier: 1, category: "skole" },
 
-      // Tier 2 (16 words, 1–2 distractors)
-      { word: "lego",  emoji: "🧱", tier: 2, category: "lego" },
-      { word: "bold",  emoji: "⚽️", tier: 2, category: "fodbold" },
-      { word: "kort",  emoji: "🃏", tier: 2, category: "pokemon" },
-      { word: "hold",  emoji: "🏅", tier: 2, category: "stikbold" },
-      { word: "kurv",  emoji: "🧺", tier: 2, category: "basketball" },
-      { word: "gave",  emoji: "🎁", tier: 2, category: "jul" },
-      { word: "bror",  emoji: "👦", tier: 2, category: "familie" },
-      { word: "gran",  emoji: "🌲", tier: 2, category: "jul" },
-      { word: "brik",  emoji: "♟️", tier: 2, category: "braetspil" },
-      { word: "grød",  emoji: "🥣", tier: 2, category: "nisser" },
-      { word: "bane",  emoji: "🏟️", tier: 2, category: "fodbold" },
+      // Tier 2 (60 words, 1–2 distractors)
+      { word: "lego", emoji: "🧱", tier: 2, category: "lego" },
+      { word: "bold", emoji: "⚽️", tier: 2, category: "fodbold" },
+      { word: "gave", emoji: "🎁", tier: 2, category: "jul" },
+      { word: "bror", emoji: "👦", tier: 2, category: "familie" },
+      { word: "kort", emoji: "🃏", tier: 2, category: "braetspil" },
+      { word: "kurv", emoji: "🧺", tier: 2, category: "basketball" },
+      { word: "gran", emoji: "🌲", tier: 2, category: "jul" },
+      { word: "grød", emoji: "🥣", tier: 2, category: "nisser" },
+      { word: "brik", emoji: "♟️", tier: 2, category: "braetspil" },
+      { word: "slot", emoji: "🏰", tier: 2, category: "lego" },
+      { word: "kage", emoji: "🎂", tier: 2, category: "familie" },
+      { word: "måne", emoji: "🌙", tier: 2, category: "skole" },
+      { word: "golf", emoji: "⛳️", tier: 2, category: "stikbold" },
+      { word: "kost", emoji: "🧹", tier: 2, category: "nisser" },
+      { word: "skib", emoji: "🚢", tier: 2, category: "lego" },
+      { word: "æble", emoji: "🍎", tier: 2, category: "familie" },
+      { word: "mønt", emoji: "🪙", tier: 2, category: "braetspil" },
+      { word: "regn", emoji: "🌧️", tier: 2, category: "skole" },
+      { word: "brev", emoji: "✉️", tier: 2, category: "nisser" },
+      { word: "flag", emoji: "🚩", tier: 2, category: "lego" },
+      { word: "pære", emoji: "🍐", tier: 2, category: "familie" },
+      { word: "heks", emoji: "🧙‍♀️", tier: 2, category: "braetspil" },
+      { word: "kold", emoji: "🥶", tier: 2, category: "jul" },
+      { word: "tårn", emoji: "🗼", tier: 2, category: "lego" },
+      { word: "mælk", emoji: "🥛", tier: 2, category: "familie" },
+      { word: "glad", emoji: "😊", tier: 2, category: "nisser" },
+      { word: "sort", emoji: "⚫️", tier: 2, category: "skole" },
+      { word: "løve", emoji: "🦁", tier: 2, category: "lego" },
+      { word: "brød", emoji: "🍞", tier: 2, category: "familie" },
+      { word: "sove", emoji: "😴", tier: 2, category: "nisser" },
+      { word: "hvid", emoji: "⚪️", tier: 2, category: "skole" },
+      { word: "ugle", emoji: "🦉", tier: 2, category: "lego" },
+      { word: "smør", emoji: "🧈", tier: 2, category: "familie" },
+      { word: "sofa", emoji: "🛋️", tier: 2, category: "familie" },
+      { word: "stol", emoji: "🪑", tier: 2, category: "familie" },
+      { word: "hest", emoji: "🐴", tier: 2, category: "familie" },
+      { word: "gris", emoji: "🐷", tier: 2, category: "familie" },
+      { word: "fugl", emoji: "🐦", tier: 2, category: "familie" },
       { word: "skole", emoji: "🏫", tier: 2, category: "skole" },
-      { word: "nisse", emoji: "🧝", tier: 2, category: "nisser" },
-      { word: "klods", emoji: "🟧", tier: 2, category: "lego" },
+      { word: "nisse", emoji: "🧑‍🎄", tier: 2, category: "nisser" },
       { word: "kaste", emoji: "🤾", tier: 2, category: "stikbold" },
-      { word: "vinde", emoji: "🏆", tier: 2, category: "braetspil" },
+      { word: "raket", emoji: "🚀", tier: 2, category: "lego" },
+      { word: "trøje", emoji: "👕", tier: 2, category: "fodbold" },
+      { word: "slæde", emoji: "🛷", tier: 2, category: "jul" },
+      { word: "bamse", emoji: "🧸", tier: 2, category: "braetspil" },
+      { word: "cykle", emoji: "🚴", tier: 2, category: "basketball" },
+      { word: "robot", emoji: "🤖", tier: 2, category: "lego" },
+      { word: "svamp", emoji: "🍄", tier: 2, category: "nisser" },
+      { word: "pokal", emoji: "🏆", tier: 2, category: "fodbold" },
+      { word: "drage", emoji: "🐉", tier: 2, category: "lego" },
+      { word: "bølge", emoji: "🌊", tier: 2, category: "stikbold" },
+      { word: "klovn", emoji: "🤡", tier: 2, category: "braetspil" },
+      { word: "bokse", emoji: "🥊", tier: 2, category: "basketball" },
+      { word: "pirat", emoji: "🏴‍☠️", tier: 2, category: "lego" },
+      { word: "ninja", emoji: "🥷", tier: 2, category: "lego" },
+      { word: "krone", emoji: "👑", tier: 2, category: "lego" },
+      { word: "sværd", emoji: "⚔️", tier: 2, category: "lego" },
+      { word: "bjørn", emoji: "🐻", tier: 2, category: "lego" },
+      { word: "tiger", emoji: "🐯", tier: 2, category: "lego" },
+      { word: "panda", emoji: "🐼", tier: 2, category: "lego" },
 
-      // Tier 3 (16 words, 2–3 distractors)
-      { word: "eevee",    emoji: "🦊",   tier: 3, category: "pokemon", spokenText: "i-vi" },
-      { word: "søster",   emoji: "👧",   tier: 3, category: "familie" },
-      { word: "mormor",   emoji: "👵",   tier: 3, category: "familie" },
-      { word: "farfar",   emoji: "👴",   tier: 3, category: "familie" },
-      { word: "blyant",   emoji: "✏️",   tier: 3, category: "skole" },
-      { word: "drible",   emoji: "⛹️",   tier: 3, category: "basketball" },
-      { word: "støvle",   emoji: "🥾",   tier: 3, category: "fodbold" },
-      { word: "nisser",   emoji: "🧝‍♂️", tier: 3, category: "nisser" },
-      { word: "fodbold",  emoji: "⚽️",   tier: 3, category: "fodbold" },
-      { word: "familie",  emoji: "👨‍👩‍👧‍👦", tier: 3, category: "familie" },
-      { word: "terning",  emoji: "🎲",   tier: 3, category: "braetspil" },
-      { word: "brikker",  emoji: "♟️",   tier: 3, category: "braetspil" },
-      { word: "pikachu",  emoji: "⚡️🐭", tier: 3, category: "pokemon" },
-      { word: "pokemon",  emoji: "🃏⚡️", tier: 3, category: "pokemon", spokenText: "pokémon" },
-      { word: "julelys",  emoji: "🕯️✨", tier: 3, category: "jul" },
-      { word: "julemand", emoji: "🎅",   tier: 3, category: "jul" },
+      // Tier 3 (60 words, 2–3 distractors)
+      { word: "søster", emoji: "👧", tier: 3, category: "familie" },
+      { word: "blyant", emoji: "✏️", tier: 3, category: "skole" },
+      { word: "drible", emoji: "⛹️", tier: 3, category: "basketball" },
+      { word: "støvle", emoji: "🥾", tier: 3, category: "fodbold" },
+      { word: "nisser", emoji: "🧑‍🎄🧑‍🎄", tier: 3, category: "nisser" },
+      { word: "skjold", emoji: "🛡️", tier: 3, category: "lego" },
+      { word: "ballon", emoji: "🎈", tier: 3, category: "stikbold" },
+      { word: "cirkus", emoji: "🎪", tier: 3, category: "braetspil" },
+      { word: "sløjfe", emoji: "🎀", tier: 3, category: "jul" },
+      { word: "mormor", emoji: "👵", tier: 3, category: "familie" },
+      { word: "planet", emoji: "🪐", tier: 3, category: "lego" },
+      { word: "pensel", emoji: "🖌️", tier: 3, category: "skole" },
+      { word: "stopur", emoji: "⏱️", tier: 3, category: "fodbold" },
+      { word: "kasket", emoji: "🧢", tier: 3, category: "basketball" },
+      { word: "drille", emoji: "😜", tier: 3, category: "nisser" },
+      { word: "farfar", emoji: "👴", tier: 3, category: "familie" },
+      { word: "vulkan", emoji: "🌋", tier: 3, category: "lego" },
+      { word: "maling", emoji: "🎨", tier: 3, category: "skole" },
+      { word: "strand", emoji: "🏖️", tier: 3, category: "stikbold" },
+      { word: "vanter", emoji: "🧤", tier: 3, category: "jul" },
+      { word: "vampyr", emoji: "🧛", tier: 3, category: "braetspil" },
+      { word: "tennis", emoji: "🎾", tier: 3, category: "basketball" },
+      { word: "slange", emoji: "🐍", tier: 3, category: "lego" },
+      { word: "lineal", emoji: "📏", tier: 3, category: "skole" },
+      { word: "burger", emoji: "🍔", tier: 3, category: "familie" },
+      { word: "nødder", emoji: "🥜", tier: 3, category: "nisser" },
+      { word: "karate", emoji: "🥋", tier: 3, category: "stikbold" },
+      { word: "svømme", emoji: "🏊", tier: 3, category: "basketball" },
+      { word: "delfin", emoji: "🐬", tier: 3, category: "lego" },
+      { word: "klokke", emoji: "🔔", tier: 3, category: "skole" },
+      { word: "blåbær", emoji: "🫐", tier: 3, category: "familie" },
+      { word: "skøjte", emoji: "⛸️", tier: 3, category: "basketball" },
+      { word: "krabbe", emoji: "🦀", tier: 3, category: "lego" },
+      { word: "globus", emoji: "🌍", tier: 3, category: "skole" },
+      { word: "ananas", emoji: "🍍", tier: 3, category: "familie" },
+      { word: "klatre", emoji: "🧗", tier: 3, category: "basketball" },
+      { word: "magnet", emoji: "🧲", tier: 3, category: "skole" },
+      { word: "kamera", emoji: "📷", tier: 3, category: "familie" },
+      { word: "klaver", emoji: "🎹", tier: 3, category: "skole" },
+      { word: "blomst", emoji: "🌻", tier: 3, category: "familie" },
+      { word: "tromme", emoji: "🥁", tier: 3, category: "skole" },
+      { word: "hjerte", emoji: "❤️", tier: 3, category: "familie" },
+      { word: "guitar", emoji: "🎸", tier: 3, category: "skole" },
+      { word: "bukser", emoji: "👖", tier: 3, category: "familie" },
+      { word: "fodbold", emoji: "⚽️", tier: 3, category: "fodbold" },
+      { word: "familie", emoji: "👨‍👩‍👧‍👦", tier: 3, category: "familie" },
+      { word: "terning", emoji: "🎲", tier: 3, category: "braetspil" },
+      { word: "traktor", emoji: "🚜", tier: 3, category: "lego" },
+      { word: "rensdyr", emoji: "🦌", tier: 3, category: "jul" },
+      { word: "bowling", emoji: "🎳", tier: 3, category: "basketball" },
+      { word: "snorkel", emoji: "🤿", tier: 3, category: "stikbold" },
+      { word: "brikker", emoji: "♟️♟️", tier: 3, category: "braetspil" },
+      { word: "lastbil", emoji: "🚚", tier: 3, category: "lego" },
+      { word: "julelys", emoji: "🕯️✨", tier: 3, category: "jul" },
+      { word: "medalje", emoji: "🏅", tier: 3, category: "fodbold" },
+      { word: "rumskib", emoji: "🛸", tier: 3, category: "lego" },
+      { word: "småkage", emoji: "🍪", tier: 3, category: "jul" },
+      { word: "elefant", emoji: "🐘", tier: 3, category: "lego" },
+      { word: "pingvin", emoji: "🐧", tier: 3, category: "lego" },
+      { word: "julemand", emoji: "🎅", tier: 3, category: "jul" },
 
-      // Tier 4 (14 words, 2–3 distractors)
-      { word: "juletræ",    emoji: "🎄",   tier: 4, category: "jul" },
-      { word: "målmand",    emoji: "🧤",   tier: 4, category: "fodbold" },
-      { word: "snemand",    emoji: "⛄️",   tier: 4, category: "jul" },
-      { word: "julesok",    emoji: "🧦",   tier: 4, category: "nisser" },
-      { word: "stikbold",   emoji: "🏐",   tier: 4, category: "stikbold" },
-      { word: "brætspil",   emoji: "🎲♟️", tier: 4, category: "braetspil" },
-      { word: "pokebold",   emoji: "🔴⚪️", tier: 4, category: "pokemon", spokenText: "pokébold" },
-      { word: "julegave",   emoji: "🎁✨", tier: 4, category: "jul" },
-      { word: "legoklods",  emoji: "🧱",   tier: 4, category: "lego" },
-      { word: "risengrød",  emoji: "🥣🎅", tier: 4, category: "nisser" },
-      { word: "basketball", emoji: "🏀",   tier: 4, category: "basketball" },
-      { word: "skoletaske", emoji: "🎒",   tier: 4, category: "skole" },
-      { word: "frikvarter", emoji: "🔔",   tier: 4, category: "skole" },
-      { word: "fodboldmål", emoji: "⚽️🥅", tier: 4, category: "fodbold" }
+      // Tier 4 (60 words, 2–3 distractors)
+      { word: "juletræ", emoji: "🎄", tier: 4, category: "jul" },
+      { word: "målmand", emoji: "🧤🥅", tier: 4, category: "fodbold" },
+      { word: "snemand", emoji: "⛄️", tier: 4, category: "jul" },
+      { word: "julesok", emoji: "🧦", tier: 4, category: "nisser" },
+      { word: "stikbold", emoji: "🏐", tier: 4, category: "stikbold" },
+      { word: "brætspil", emoji: "🎲♟️", tier: 4, category: "braetspil" },
+      { word: "brandbil", emoji: "🚒", tier: 4, category: "lego" },
+      { word: "madpakke", emoji: "🥪", tier: 4, category: "skole" },
+      { word: "ishockey", emoji: "🏒", tier: 4, category: "basketball" },
+      { word: "appelsin", emoji: "🍊", tier: 4, category: "familie" },
+      { word: "julegave", emoji: "🎁✨", tier: 4, category: "jul" },
+      { word: "nissedør", emoji: "🚪🧑‍🎄", tier: 4, category: "nisser" },
+      { word: "racerbil", emoji: "🏎️", tier: 4, category: "lego" },
+      { word: "skatkort", emoji: "🗺️", tier: 4, category: "stikbold" },
+      { word: "timeglas", emoji: "⏳", tier: 4, category: "braetspil" },
+      { word: "computer", emoji: "💻", tier: 4, category: "skole" },
+      { word: "dinosaur", emoji: "🦕", tier: 4, category: "lego" },
+      { word: "kirsebær", emoji: "🍒", tier: 4, category: "familie" },
+      { word: "julekort", emoji: "💌🎄", tier: 4, category: "jul" },
+      { word: "pindsvin", emoji: "🦔", tier: 4, category: "nisser" },
+      { word: "kortspil", emoji: "🃏♠️", tier: 4, category: "braetspil" },
+      { word: "mikrofon", emoji: "🎤", tier: 4, category: "stikbold" },
+      { word: "kalender", emoji: "📅", tier: 4, category: "skole" },
+      { word: "flodhest", emoji: "🦛", tier: 4, category: "lego" },
+      { word: "brusebad", emoji: "🚿", tier: 4, category: "familie" },
+      { word: "tørklæde", emoji: "🧣", tier: 4, category: "jul" },
+      { word: "grævling", emoji: "🦡", tier: 4, category: "nisser" },
+      { word: "notesbog", emoji: "📓", tier: 4, category: "skole" },
+      { word: "næsehorn", emoji: "🦏", tier: 4, category: "lego" },
+      { word: "julesang", emoji: "🎄🎶", tier: 4, category: "jul" },
+      { word: "kastanje", emoji: "🌰", tier: 4, category: "nisser" },
+      { word: "edderkop", emoji: "🕷️", tier: 4, category: "skole" },
+      { word: "spøgelse", emoji: "👻", tier: 4, category: "lego" },
+      { word: "teleskop", emoji: "🔭", tier: 4, category: "skole" },
+      { word: "dronning", emoji: "👸", tier: 4, category: "lego" },
+      { word: "papegøje", emoji: "🦜", tier: 4, category: "lego" },
+      { word: "karrusel", emoji: "🎠", tier: 4, category: "lego" },
+      { word: "legoklods", emoji: "🧱", tier: 4, category: "lego" },
+      { word: "risengrød", emoji: "🥣🎅", tier: 4, category: "nisser" },
+      { word: "badminton", emoji: "🏸", tier: 4, category: "basketball" },
+      { word: "puslespil", emoji: "🧩", tier: 4, category: "braetspil" },
+      { word: "pandekage", emoji: "🥞", tier: 4, category: "familie" },
+      { word: "politibil", emoji: "🚓", tier: 4, category: "lego" },
+      { word: "faldskærm", emoji: "🪂", tier: 4, category: "stikbold" },
+      { word: "mariehøne", emoji: "🐞", tier: 4, category: "skole" },
+      { word: "isterning", emoji: "🧊", tier: 4, category: "jul" },
+      { word: "nissebrev", emoji: "✉️🧑‍🎄", tier: 4, category: "nisser" },
+      { word: "gymnastik", emoji: "🤸", tier: 4, category: "basketball" },
+      { word: "ambulance", emoji: "🚑", tier: 4, category: "lego" },
+      { word: "sæbeboble", emoji: "🫧", tier: 4, category: "stikbold" },
+      { word: "vandmelon", emoji: "🍉", tier: 4, category: "familie" },
+      { word: "mikroskop", emoji: "🔬", tier: 4, category: "skole" },
+      { word: "astronaut", emoji: "🧑‍🚀", tier: 4, category: "lego" },
+      { word: "chokolade", emoji: "🍫", tier: 4, category: "familie" },
+      { word: "basketball", emoji: "🏀", tier: 4, category: "basketball" },
+      { word: "skoletaske", emoji: "🎒", tier: 4, category: "skole" },
+      { word: "frikvarter", emoji: "🔔🛝", tier: 4, category: "skole" },
+      { word: "fodboldmål", emoji: "⚽️🥅", tier: 4, category: "fodbold" },
+      { word: "helikopter", emoji: "🚁", tier: 4, category: "lego" },
+      { word: "drillenisse", emoji: "😜🧑‍🎄", tier: 4, category: "nisser" }
     ];
 
     const WORDS_BY_ID = Object.fromEntries(WORD_BANK.map(w => [w.word, w]));
@@ -872,7 +1068,7 @@
       return len >= 10 ? 2 : 3;
     }
     function masteryThreshold(tier) {
-      return Math.max(1, Math.ceil(wordsForTier(tier).length * 0.75));
+      return Math.min(18, Math.max(1, Math.ceil(wordsForTier(tier).length * 0.75)));
     }
 
     // =========================================================================
@@ -966,7 +1162,7 @@
       return wordsForTier(tier).filter(w => isRecordMastered(progress.wordRecords[w.word])).length;
     }
     function totalMasteredCount(progress) {
-      return Object.values(progress.wordRecords).filter(isRecordMastered).length;
+      return Object.values(progress.wordRecords).filter(r => WORDS_BY_ID[r.wordID] && isRecordMastered(r)).length;
     }
     function getWarmUpCandidates(progress) {
       const result = [];
@@ -1237,22 +1433,33 @@
       sessionHadTierUp: null,
 
       placedLetters: [],
+      placedTileIdsBySlot: {},
       tiles: [],
       usedHint: false,
       hintedTileId: null,
       hintedSlotIndex: null,
+      wrongStreak: 0,
+      totalWrong: 0,
+      isInputLocked: false,
+      isListenPause: false,
+      encourageHint: false,
+      guidanceBanner: "",
       isCelebrating: false,
       celebrationPraise: "",
       newlyPromotedTier: null,
       lastPraise: null,
 
       autoAdvanceTimer: null,
-      speakTimer: null
+      speakTimer: null,
+      unlockTimer: null,
+      stepTimer: null
     };
 
     function clearTimers() {
       if (state.autoAdvanceTimer) { clearTimeout(state.autoAdvanceTimer); state.autoAdvanceTimer = null; }
       if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
+      if (state.unlockTimer) { clearTimeout(state.unlockTimer); state.unlockTimer = null; }
+      if (state.stepTimer) { clearTimeout(state.stepTimer); state.stepTimer = null; }
     }
     function currentRound() { return state.sessionRounds[state.currentIndex] || null; }
     function activeSlotIndex() { return state.placedLetters.findIndex(ch => ch === null); }
@@ -1279,10 +1486,17 @@
       if (!round) { state.screen = "home"; render(); return; }
       const letters = Array.from(upperDK(round.word.word));
       state.placedLetters = letters.map(() => null);
+      state.placedTileIdsBySlot = {};
       state.tiles = generateTiles(round.word);
       state.usedHint = false;
       state.hintedTileId = null;
       state.hintedSlotIndex = null;
+      state.wrongStreak = 0;
+      state.totalWrong = 0;
+      state.isInputLocked = false;
+      state.isListenPause = false;
+      state.encourageHint = false;
+      state.guidanceBanner = "";
       state.isCelebrating = false;
       state.celebrationPraise = "";
       state.newlyPromotedTier = null;
@@ -1307,8 +1521,12 @@
     function placeTile(tile, slotIdx) {
       tile.isUsed = true;
       state.placedLetters[slotIdx] = tile.letter;
+      state.placedTileIdsBySlot[slotIdx] = tile.id;
       state.hintedTileId = null;
       state.hintedSlotIndex = null;
+      state.wrongStreak = 0;
+      state.encourageHint = false;
+      state.guidanceBanner = "";
 
       if (!state.placedLetters.includes(null)) {
         completeCurrentWord();
@@ -1317,8 +1535,46 @@
       }
     }
 
+    function reshuffleUnusedTiles() {
+      const unusedIndices = [];
+      state.tiles.forEach((t, idx) => { if (!t.isUsed) unusedIndices.push(idx); });
+      if (unusedIndices.length < 2) return;
+
+      const origIds = unusedIndices.map(i => state.tiles[i].id).join(",");
+      let pool = unusedIndices.map(i => state.tiles[i]);
+      for (let tries = 0; tries < 8; tries++) {
+        pool = shuffle(pool);
+        if (pool.map(t => t.id).join(",") !== origIds) break;
+      }
+      if (pool.map(t => t.id).join(",") === origIds) {
+        [pool[0], pool[1]] = [pool[1], pool[0]];
+      }
+      unusedIndices.forEach((tileIdx, offset) => {
+        state.tiles[tileIdx] = pool[offset];
+      });
+    }
+
+    function returnLastPlacedLetter() {
+      let lastIdx = -1;
+      for (let i = state.placedLetters.length - 1; i >= 0; i--) {
+        if (state.placedLetters[i] !== null) { lastIdx = i; break; }
+      }
+      if (lastIdx === -1) return;
+      state.placedLetters[lastIdx] = null;
+      const tileId = state.placedTileIdsBySlot[lastIdx];
+      delete state.placedTileIdsBySlot[lastIdx];
+      const tile = state.tiles.find(t => t.id === tileId);
+      if (tile) tile.isUsed = false;
+    }
+
+    function returnAllPlacedLetters() {
+      state.placedLetters = state.placedLetters.map(() => null);
+      state.placedTileIdsBySlot = {};
+      state.tiles.forEach(t => { t.isUsed = false; });
+    }
+
     function tapTile(tileId, btnEl) {
-      if (state.isCelebrating) return;
+      if (state.isCelebrating || state.isInputLocked) return;
       const tile = state.tiles.find(t => t.id === tileId);
       const r = currentRound();
       const slotIdx = activeSlotIndex();
@@ -1327,11 +1583,78 @@
       const expected = Array.from(upperDK(r.word.word))[slotIdx];
       if (tile.letter === expected) {
         placeTile(tile, slotIdx);
-      } else if (btnEl) {
-        btnEl.classList.remove("wiggle-now", "tile-soft-flash");
-        void btnEl.offsetWidth;
-        btnEl.classList.add("wiggle-now", "tile-soft-flash");
-        setTimeout(() => btnEl.classList.remove("tile-soft-flash"), 360);
+      } else {
+        // Gentle anti-mashing protection (no harsh buzzers, no red X, no Game Over)
+        state.wrongStreak += 1;
+        state.totalWrong += 1;
+        state.isInputLocked = true;
+
+        if (btnEl) {
+          btnEl.classList.remove("wiggle-now", "tile-soft-flash");
+          void btnEl.offsetWidth;
+          btnEl.classList.add("wiggle-now", "tile-soft-flash");
+          setTimeout(() => btnEl.classList.remove("tile-soft-flash"), 360);
+        }
+
+        if (state.unlockTimer) { clearTimeout(state.unlockTimer); state.unlockTimer = null; }
+        if (state.stepTimer) { clearTimeout(state.stepTimer); state.stepTimer = null; }
+
+        const streak = state.wrongStreak;
+        const totalWrong = state.totalWrong;
+
+        if (streak === 1) {
+          // Wrong #1: brief 450ms settle cooldown stops machine-gun tapping
+          state.unlockTimer = setTimeout(() => {
+            state.isInputLocked = false;
+          }, 450);
+        } else if (streak === 2) {
+          // Wrong #2 on same slot: shuffle tiles + brief listen pause + repeat Danish word
+          state.stepTimer = setTimeout(() => {
+            if (state.screen !== "playing" || state.isCelebrating) return;
+            state.isListenPause = true;
+            state.guidanceBanner = "👂 Lyt igen";
+            reshuffleUnusedTiles();
+            renderGame();
+            const cur = currentRound();
+            if (cur) speech.speak(cur.word.spokenText || cur.word.word, 0.82, 1.03);
+
+            state.unlockTimer = setTimeout(() => {
+              state.isInputLocked = false;
+              state.isListenPause = false;
+              state.guidanceBanner = "";
+              if (state.screen === "playing" && !state.isCelebrating) renderGame();
+            }, 1050);
+          }, 360);
+        } else {
+          // Wrong #3+ on same slot: step back 1 letter (or reset word on persistent mashing),
+          // reshuffle tray, repeat word aloud, and highlight the lightbulb hint button!
+          state.stepTimer = setTimeout(() => {
+            if (state.screen !== "playing" || state.isCelebrating) return;
+            state.isListenPause = true;
+            state.encourageHint = true;
+            state.guidanceBanner = "👂 Lyt og prøv igen";
+            state.hintedTileId = null;
+            state.hintedSlotIndex = null;
+
+            if (totalWrong >= 6) {
+              returnAllPlacedLetters();
+            } else {
+              returnLastPlacedLetter();
+            }
+            reshuffleUnusedTiles();
+            state.wrongStreak = 0;
+            renderGame();
+            const cur = currentRound();
+            if (cur) speech.speak(cur.word.spokenText || cur.word.word, 0.80, 1.03);
+
+            state.unlockTimer = setTimeout(() => {
+              state.isInputLocked = false;
+              state.isListenPause = false;
+              state.guidanceBanner = "";
+              if (state.screen === "playing" && !state.isCelebrating) renderGame();
+            }, 1200);
+          }, 360);
+        }
       }
     }
 
@@ -1344,6 +1667,14 @@
       const expected = Array.from(upperDK(r.word.word))[slotIdx];
       const match = state.tiles.find(t => !t.isUsed && t.letter === expected);
       if (!match) return;
+
+      // Constructively tapping Hint immediately ends any listen-pause so help feels effortless
+      if (state.unlockTimer) { clearTimeout(state.unlockTimer); state.unlockTimer = null; }
+      if (state.stepTimer) { clearTimeout(state.stepTimer); state.stepTimer = null; }
+      state.isInputLocked = false;
+      state.isListenPause = false;
+      state.encourageHint = false;
+      state.guidanceBanner = "";
 
       state.usedHint = true;
       if (state.hintedSlotIndex === slotIdx && state.hintedTileId !== null) {
@@ -1368,7 +1699,8 @@
       rec.attempts += 1;
       rec.lastPracticedAt = now;
 
-      if (state.usedHint) {
+      const neededHelpOrGuessed = state.usedHint || state.totalWrong >= 3;
+      if (neededHelpOrGuessed) {
         rec.hintCount += 1;
         rec.needsReview = true;
         state.progress.recentlyMasteredWordIDs = state.progress.recentlyMasteredWordIDs.filter(id => id !== w.word);
@@ -1422,6 +1754,10 @@
       }
 
       state.isCelebrating = true;
+      state.isInputLocked = false;
+      state.isListenPause = false;
+      state.encourageHint = false;
+      state.guidanceBanner = "";
       renderGame();
       confetti.fire();
 
@@ -1553,6 +1889,10 @@
         praiseBadge.classList.remove("hidden");
         praiseBadge.style.background = state.newlyPromotedTier ? "#D18F14" : "#38C470";
         praiseBadge.innerHTML = `<span>${state.newlyPromotedTier ? "✨" : "⭐"}</span><span>${state.celebrationPraise}</span>`;
+      } else if (state.guidanceBanner) {
+        praiseBadge.classList.remove("hidden");
+        praiseBadge.style.background = "#3399F5";
+        praiseBadge.innerHTML = `<span>${state.guidanceBanner}</span>`;
       } else {
         praiseBadge.classList.add("hidden");
       }
@@ -1560,8 +1900,8 @@
       // 4. Letter Slots
       const slotsEl = document.getElementById("letterSlots");
       const count = state.placedLetters.length;
-      const gap = count >= 8 ? 4 : 7;
-      const slotW = Math.min(56, Math.max(28, Math.floor((availW - gap * (count - 1)) / count)));
+      const gap = count >= 10 ? 3 : (count >= 8 ? 4 : 7);
+      const slotW = Math.min(56, Math.max(26, Math.floor((availW - gap * (count - 1)) / count)));
       const slotH = Math.min(66, Math.max(44, Math.round(slotW * 1.18)));
       const fontSize = Math.min(34, Math.max(19, Math.round(slotW * 0.62)));
       const activeIdx = activeSlotIndex();
@@ -1611,9 +1951,11 @@
       nextBtn.classList.toggle("hidden", !state.isCelebrating);
       const isHintActive = state.hintedSlotIndex === activeIdx && state.hintedTileId !== null;
       hintBtn.classList.toggle("btn-hint-active", isHintActive);
+      hintBtn.classList.toggle("btn-hint-encourage", !isHintActive && state.encourageHint);
 
       // 6. Chunky Letter Tiles Tray
       const tray = document.getElementById("tileTray");
+      tray.classList.toggle("tray-listening", state.isListenPause);
       const rows = balancedRows(state.tiles);
       const maxCols = Math.max(...rows.map(row => row.length), 4);
       const hGap = maxCols >= 5 ? 8 : 11;

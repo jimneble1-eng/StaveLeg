@@ -32,7 +32,7 @@ struct PlayerProgress: Codable, Equatable {
     static let empty = PlayerProgress()
 
     var masteredWordCount: Int {
-        wordRecords.values.filter(\.isMastered).count
+        wordRecords.values.filter { $0.isMastered && WordBank.word(forID: $0.wordID) != nil }.count
     }
 
     var reviewWordIDs: [String] {

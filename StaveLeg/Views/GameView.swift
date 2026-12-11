@@ -168,7 +168,7 @@ struct GameView: View {
                     )
             )
 
-            // Cheerful floating Danish praise badge when a word is completed
+            // Cheerful floating Danish praise badge when completed, OR gentle "Lyt igen" cue during anti-mashing pause
             if viewModel.isCelebratingWord && !viewModel.celebrationPraise.isEmpty {
                 HStack(spacing: 6) {
                     Image(systemName: viewModel.newlyPromotedTier != nil ? "sparkles" : "star.fill")
@@ -190,6 +190,19 @@ struct GameView: View {
                 )
                 .offset(y: -14)
                 .transition(.scale(scale: 0.6).combined(with: .opacity))
+            } else if let guidance = viewModel.gentleGuidanceBanner {
+                Text(guidance)
+                    .font(.system(size: 17, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 7)
+                    .background(
+                        Capsule()
+                            .fill(AppTheme.speakerBlue)
+                            .shadow(color: AppTheme.speakerBlue.opacity(0.28), radius: 8, y: 4)
+                    )
+                    .offset(y: -14)
+                    .transition(.scale(scale: 0.75).combined(with: .opacity))
             }
         }
         .padding(.top, 8)
@@ -218,10 +231,10 @@ struct GameView: View {
 
     private func letterSlotsRow(letters: [Character?], availableWidth: CGFloat) -> some View {
         let count = max(1, letters.count)
-        let spacing: CGFloat = count >= 8 ? 4 : 7
+        let spacing: CGFloat = count >= 10 ? 3 : (count >= 8 ? 4 : 7)
         let totalSpacing = spacing * CGFloat(max(0, count - 1))
         let computedWidth = floor((availableWidth - totalSpacing) / CGFloat(count))
-        let slotWidth = min(56, max(28, computedWidth))
+        let slotWidth = min(56, max(26, computedWidth))
         let slotHeight = min(66, max(44, slotWidth * 1.18))
 
         return HStack(spacing: spacing) {
@@ -288,12 +301,14 @@ struct GameView: View {
                     )
                 )
                 .shadow(
-                    color: viewModel.isHintActiveForCurrentSlot
-                        ? AppTheme.hintGold.opacity(0.55)
+                    color: (viewModel.isHintActiveForCurrentSlot || viewModel.encourageHintButton)
+                        ? AppTheme.hintGold.opacity(0.65)
                         : .clear,
-                    radius: 10,
+                    radius: viewModel.encourageHintButton ? 14 : 10,
                     y: 2
                 )
+                .scaleEffect(viewModel.encourageHintButton ? 1.10 : 1.0)
+                .animation(.easeInOut(duration: 0.45), value: viewModel.encourageHintButton)
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
                 .accessibilityLabel(
                     viewModel.isHintActiveForCurrentSlot
@@ -345,6 +360,8 @@ struct GameView: View {
                 }
             }
         }
+        .opacity(viewModel.isListenPauseActive ? 0.58 : 1.0)
+        .animation(.easeInOut(duration: 0.2), value: viewModel.isListenPauseActive)
         .frame(maxWidth: .infinity)
     }
 
