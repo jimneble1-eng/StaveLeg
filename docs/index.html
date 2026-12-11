@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="StaveLeg" />
+  <meta name="theme-color" content="#FFFDF5" />
+  <title>StaveLeg</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      background: linear-gradient(180deg, #FFFDF5 0%, #E8F5FF 100%);
+      color: #1F3352;
+      font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      min-height: -webkit-fill-available;
+      margin: 0 auto;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Tactile 3D chunky buttons & tiles */
+    .chunky-btn {
+      position: relative;
+      border: 0;
+      padding: 0;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.13s ease;
+    }
+    .chunky-btn:active:not(:disabled) {
+      transform: translateY(4px) scale(0.97);
+    }
+
+    .btn-play {
+      background: #38C470;
+      color: #fff;
+      box-shadow: 0 9px 0 #249452, 0 16px 30px rgba(56, 196, 112, 0.35);
+    }
+    .btn-play:active {
+      box-shadow: 0 3px 0 #249452, 0 8px 16px rgba(56, 196, 112, 0.25);
+    }
+
+    .btn-speaker {
+      background: #3399F5;
+      color: #fff;
+      box-shadow: 0 6px 0 #1F70C7, 0 10px 20px rgba(51, 153, 245, 0.28);
+    }
+    .btn-speaker:active {
+      box-shadow: 0 2px 0 #1F70C7, 0 4px 10px rgba(51, 153, 245, 0.2);
+    }
+
+    .btn-hint {
+      background: #FCC22E;
+      color: #fff;
+      box-shadow: 0 5px 0 #D18F14, 0 8px 16px rgba(252, 194, 46, 0.28);
+    }
+    .btn-hint:active {
+      box-shadow: 0 2px 0 #D18F14;
+    }
+    .btn-hint-active {
+      box-shadow: 0 5px 0 #D18F14, 0 0 0 6px rgba(252, 194, 46, 0.42);
+    }
+
+    .btn-home-big {
+      background: #FFFFFF;
+      color: #5A6D88;
+      box-shadow: 0 6px 0 #CCDEF0, 0 10px 18px rgba(31, 51, 82, 0.10);
+    }
+    .btn-home-big:active {
+      box-shadow: 0 2px 0 #CCDEF0;
+    }
+
+    .letter-tile {
+      background: #FFFFFF;
+      border: 2px solid #D4E2F0;
+      box-shadow: 0 5px 0 #CCDEF0;
+      color: #1F3352;
+      font-weight: 900;
+    }
+    .letter-tile:active {
+      transform: translateY(4px) scale(0.96);
+      box-shadow: 0 1px 0 #CCDEF0;
+    }
+    .letter-tile.tile-hinted {
+      background: #FFF5C7;
+      border: 3px solid #FCC22E;
+      box-shadow: 0 5px 0 #D18F14, 0 0 18px rgba(252, 194, 46, 0.55);
+      animation: hintPulse 1.1s ease-in-out infinite;
+    }
+    .letter-tile.tile-soft-flash {
+      border-color: #F2BD61;
+      box-shadow: 0 5px 0 #E5AC4C;
+    }
+
+    /* Screens */
+    .screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* Home screen */
+    #homeScreen {
+      justify-content: space-between;
+      padding: 8px 20px 24px;
+    }
+    .home-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 46px;
+    }
+    .stars-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(31, 51, 82, 0.08);
+      font-size: 18px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .icon-circle-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, 0.85);
+      color: #5A6D88;
+      box-shadow: 0 4px 12px rgba(31, 51, 82, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .home-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      margin: auto 0;
+    }
+    .emoji-trio {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .blocks-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .toy-block {
+      width: 64px;
+      height: 68px;
+      border-radius: 19px;
+      color: #fff;
+      font-size: 35px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(31, 51, 82, 0.16);
+    }
+    .tier-ladder {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 16px rgba(31, 51, 82, 0.06);
+    }
+    .home-play-wrap {
+      display: flex;
+      justify-content: center;
+      padding-bottom: 18px;
+    }
+    #playBtn {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+    }
+
+    /* Game screen */
+    #gameScreen {
+      padding: 6px 16px 14px;
+      gap: 14px;
+    }
+    .game-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-bar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .progress-cap {
+      flex: 1;
+      height: 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.28s ease;
+    }
+    .tier-badge {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 0 3px 8px rgba(31, 51, 82, 0.14);
+      flex-shrink: 0;
+    }
+
+    .prompt-wrap {
+      position: relative;
+      padding-top: 10px;
+    }
+    .praise-badge {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      padding: 7px 18px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(31, 51, 82, 0.18);
+    }
+    .prompt-card {
+      width: 100%;
+      border-radius: 30px;
+      background: #fff;
+      border: 3px solid transparent;
+      box-shadow: 0 10px 26px rgba(31, 51, 82, 0.08);
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: border-color 0.25s ease;
+    }
+    #emojiCardBtn {
+      min-width: 132px;
+      min-height: 112px;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    #emojiCardBtn:active { transform: scale(0.94); }
+    #speakerBtn {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .slots-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 68px;
+    }
+    .slot-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .middle-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 70px;
+    }
+    #hintBtn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+    }
+    #nextWordBtn {
+      height: 64px;
+      padding: 0 30px;
+      border-radius: 999px;
+    }
+
+    .tile-tray {
+      margin-top: auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-bottom: 6px;
+    }
+    .tile-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Compact height (iPhone SE) tweaks */
+    @media (max-height: 700px) {
+      #gameScreen { gap: 10px; padding-bottom: 10px; }
+      .prompt-card { padding: 12px 14px; }
+      #emojiCardBtn { min-height: 92px; min-width: 112px; }
+      #speakerBtn { width: 66px; height: 66px; }
+      .middle-action { min-height: 60px; }
+      #hintBtn { width: 56px; height: 56px; }
+      #nextWordBtn { height: 56px; }
+      .tile-tray { gap: 8px; }
+    }
+
+    /* Complete screen */
+    #completeScreen {
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 24px 36px;
+    }
+    .complete-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .complete-stars {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .complete-title {
+      font-size: 40px;
+      font-weight: 900;
+      margin: 0;
+    }
+    .complete-tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 900;
+      box-shadow: 0 6px 16px rgba(31, 51, 82, 0.16);
+    }
+    .complete-actions {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      padding-bottom: 14px;
+    }
+    #completeHomeBtn {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+    }
+    #playAgainBtn {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+    }
+
+    /* Parent sheet */
+    #parentSheetBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.42);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .parent-sheet {
+      width: 100%;
+      max-width: 440px;
+      height: 86dvh;
+      border-radius: 28px 28px 0 0;
+      background: #F2F4F8;
+      color: #1F3352;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+    }
+    .parent-header {
+      padding: 14px 18px;
+      background: #fff;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 17px;
+    }
+    .parent-close {
+      border: 0;
+      background: transparent;
+      color: #2B82E6;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .parent-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 14px;
+    }
+    .p-card {
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .p-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748B;
+    }
+    .p-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .p-tier-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-family: inherit;
+      color: #1F3352;
+      cursor: pointer;
+    }
+    .p-tier-btn.active {
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+    .p-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #EDF2F7;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .p-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .p-reset-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 16px;
+      border: 1.5px solid #FECDD3;
+      background: #fff;
+      color: #E11D48;
+      font-weight: 800;
+      font-size: 15px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Landscape guard on small phones */
+    .landscape-guard {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: linear-gradient(180deg, #FFFDF5 0%, #E8F5FF 100%);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+      padding: 24px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    @media (orientation: landscape) and (max-height: 480px) {
+      .landscape-guard { display: flex; }
+    }
+
+    /* Animations */
+    @keyframes gentleWiggle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    .wiggle-now { animation: gentleWiggle 0.36s ease-in-out; }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    @keyframes playPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+    .play-pulse { animation: playPulse 2.4s ease-in-out infinite; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(-4px); }
+      50% { transform: translateY(5px); }
+    }
+    .float-a { animation: floatSlow 3.4s ease-in-out infinite; }
+    .float-b { animation: floatSlow 3.8s ease-in-out 0.6s infinite; }
+    .float-c { animation: floatSlow 3.2s ease-in-out 1.1s infinite; }
+
+    @keyframes slotPop {
+      0% { transform: scale(0.48); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .slot-pop { animation: slotPop 0.30s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes waveBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-7px) scale(1.12); }
+    }
+    .slot-celebrate { animation: waveBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .slot-cursor { animation: cursorBlink 1.3s ease-in-out infinite; }
+
+    @keyframes speakRing {
+      0% { box-shadow: 0 6px 0 #1F70C7, 0 0 0 0 rgba(51, 153, 245, 0.55); }
+      100% { box-shadow: 0 6px 0 #1F70C7, 0 0 0 18px rgba(51, 153, 245, 0); }
+    }
+    .speaking-pulse { animation: speakRing 0.9s ease-out infinite; }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="landscape-guard" aria-hidden="true">
+    <div style="font-size:52px;">📱</div>
+    <div>Vend telefonen opret</div>
+  </div>
+
+  <main class="app-shell">
+    <!-- ==================== HOME SCREEN ==================== -->
+    <section id="homeScreen" class="screen">
+      <div class="home-top">
+        <div id="homeStarsBadge" class="stars-pill hidden">
+          <span>⭐</span>
+          <span id="homeStarsCount">0</span>
+        </div>
+        <div style="flex:1"></div>
+        <button id="openParentBtn" class="icon-circle-btn" aria-label="Forældreoversigt">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <circle cx="9" cy="6" r="2.2" fill="currentColor"></circle>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <circle cx="15" cy="12" r="2.2" fill="currentColor"></circle>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+            <circle cx="11" cy="18" r="2.2" fill="currentColor"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <div class="home-center">
+        <div class="emoji-trio" aria-hidden="true">
+          <span class="float-a" style="font-size:48px;display:inline-block;transform:rotate(-8deg);">🧱</span>
+          <span class="float-b" style="font-size:58px;display:inline-block;">⚽️</span>
+          <span class="float-c" style="font-size:48px;display:inline-block;transform:rotate(8deg);">🎄</span>
+        </div>
+
+        <div class="blocks-row" aria-hidden="true">
+          <div class="toy-block float-a" style="background:#FC7375;transform:rotate(-4.5deg);">A</div>
+          <div class="toy-block float-b" style="background:#3DBD75;transform:rotate(4.5deg);">Æ</div>
+          <div class="toy-block float-a" style="background:#3899F5;transform:rotate(-4.5deg);">Ø</div>
+          <div class="toy-block float-c" style="background:#FAAD29;transform:rotate(4.5deg);">Å</div>
+        </div>
+
+        <div id="homeTierLadder" class="tier-ladder"></div>
+      </div>
+
+      <div class="home-play-wrap">
+        <button id="playBtn" class="chunky-btn btn-play play-pulse" aria-label="Spil">
+          <svg width="58" height="58" viewBox="0 0 24 24" fill="currentColor" style="margin-left:6px;">
+            <path d="M6 4.75a1.5 1.5 0 0 1 2.28-1.28l11.5 7.25a1.5 1.5 0 0 1 0 2.56l-11.5 7.25A1.5 1.5 0 0 1 6 19.25V4.75z"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <section id="gameScreen" class="screen hidden">
+      <div class="game-top">
+        <button id="gameHomeBtn" class="icon-circle-btn" aria-label="Tilbage til forsiden">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/>
+            <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z"/>
+          </svg>
+        </button>
+        <div id="progressBar" class="progress-bar"></div>
+        <div id="gameTierBadge" class="tier-badge"></div>
+      </div>
+
+      <div class="prompt-wrap">
+        <div id="praiseBadge" class="praise-badge hidden"></div>
+        <div id="promptCard" class="prompt-card">
+          <button id="emojiCardBtn" aria-label="Hør ordet igen">
+            <span id="wordEmoji" style="line-height:1;">🍦</span>
+          </button>
+          <button id="speakerBtn" class="chunky-btn btn-speaker" aria-label="Hør ordet igen">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06ZM18.584 5.106a.75.75 0 0 1 1.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 0 1-1.06-1.06 8.25 8.25 0 0 0 0-11.668.75.75 0 0 1 0-1.06Z"/>
+              <path d="M15.932 7.757a.75.75 0 0 1 1.061 0 6 6 0 0 1 0 8.486.75.75 0 0 1-1.06-1.061 4.5 4.5 0 0 0 0-6.364.75.75 0 0 1 0-1.06Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="letterSlots" class="slots-row"></div>
+
+      <div class="middle-action">
+        <button id="hintBtn" class="chunky-btn btn-hint" aria-label="Få et hint">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2Zm-2.5 18a.75.75 0 0 0 0 1.5h5a.75.75 0 0 0 0-1.5h-5Z"/>
+          </svg>
+        </button>
+
+        <button id="nextWordBtn" class="chunky-btn btn-play hidden" aria-label="Næste ord">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="m13 5 7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="tileTray" class="tile-tray"></div>
+    </section>
+
+    <!-- ==================== COMPLETE SCREEN ==================== -->
+    <section id="completeScreen" class="screen hidden">
+      <div class="complete-center">
+        <div class="complete-stars">
+          <span style="font-size:40px;">⭐</span>
+          <span style="font-size:56px;transform:translateY(-14px);">⭐</span>
+          <span style="font-size:40px;">⭐</span>
+        </div>
+        <div style="font-size:108px;line-height:1;">🏆</div>
+        <h1 class="complete-title">Hurra!</h1>
+        <div id="completeTierBadge" class="complete-tier-badge hidden"></div>
+      </div>
+
+      <div class="complete-actions">
+        <button id="completeHomeBtn" class="chunky-btn btn-home-big" aria-label="Tilbage til forsiden">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/>
+            <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z"/>
+          </svg>
+        </button>
+        <button id="playAgainBtn" class="chunky-btn btn-play" aria-label="Spil en runde mere">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor" style="margin-left:5px;">
+            <path d="M6 4.75a1.5 1.5 0 0 1 2.28-1.28l11.5 7.25a1.5 1.5 0 0 1 0 2.56l-11.5 7.25A1.5 1.5 0 0 1 6 19.25V4.75z"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PARENT OVERVIEW SHEET ==================== -->
+  <div id="parentSheetBackdrop" class="hidden">
+    <div class="parent-sheet">
+      <div class="parent-header">
+        <span>Forældreoversigt</span>
+        <button id="closeParentBtn" class="parent-close">Luk</button>
+      </div>
+      <div id="parentSheetContent" class="parent-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // Register offline Service Worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // =========================================================================
+    // WordBank (exact 59-word mirror of StaveLeg/Data/WordBank.swift)
+    // =========================================================================
+    const TIER_META = {
+      1: { title: "Niveau 1", subtitle: "Opvarmning · 2–4 bogstaver (lydrette)", color: "#3DBD75" },
+      2: { title: "Niveau 2", subtitle: "Lette ord · 4–5 bogstaver", color: "#339EEB" },
+      3: { title: "Niveau 3", subtitle: "Mellemord · 6–8 bogstaver", color: "#F5992E" },
+      4: { title: "Niveau 4", subtitle: "Lange & sammensatte ord", color: "#996BEB" }
+    };
+
+    const CATEGORY_NAMES = {
+      skole: "Skole", lego: "Lego", pokemon: "Pokémon", stikbold: "Stikbold",
+      basketball: "Basketball", fodbold: "Fodbold", braetspil: "Brætspil",
+      jul: "Jul", nisser: "Nisser", familie: "Familie"
+    };
+
+    const WORD_BANK = [
+      // Tier 1 (13 words, 0 distractors)
+      { word: "is",   emoji: "🍦", tier: 1, category: "familie" },
+      { word: "mor",  emoji: "👩", tier: 1, category: "familie" },
+      { word: "far",  emoji: "👨", tier: 1, category: "familie" },
+      { word: "jul",  emoji: "🎄", tier: 1, category: "jul" },
+      { word: "mål",  emoji: "🥅", tier: 1, category: "fodbold" },
+      { word: "sne",  emoji: "❄️", tier: 1, category: "jul" },
+      { word: "kat",  emoji: "🐱", tier: 1, category: "familie" },
+      { word: "bil",  emoji: "🚗", tier: 1, category: "lego" },
+      { word: "bog",  emoji: "📖", tier: 1, category: "skole" },
+      { word: "hus",  emoji: "🏠", tier: 1, category: "lego" },
+      { word: "sol",  emoji: "☀️", tier: 1, category: "skole" },
+      { word: "lys",  emoji: "🕯️", tier: 1, category: "jul" },
+      { word: "spil", emoji: "🎮", tier: 1, category: "braetspil" },
+
+      // Tier 2 (16 words, 1–2 distractors)
+      { word: "lego",  emoji: "🧱", tier: 2, category: "lego" },
+      { word: "bold",  emoji: "⚽️", tier: 2, category: "fodbold" },
+      { word: "kort",  emoji: "🃏", tier: 2, category: "pokemon" },
+      { word: "hold",  emoji: "🏅", tier: 2, category: "stikbold" },
+      { word: "kurv",  emoji: "🧺", tier: 2, category: "basketball" },
+      { word: "gave",  emoji: "🎁", tier: 2, category: "jul" },
+      { word: "bror",  emoji: "👦", tier: 2, category: "familie" },
+      { word: "gran",  emoji: "🌲", tier: 2, category: "jul" },
+      { word: "brik",  emoji: "♟️", tier: 2, category: "braetspil" },
+      { word: "grød",  emoji: "🥣", tier: 2, category: "nisser" },
+      { word: "bane",  emoji: "🏟️", tier: 2, category: "fodbold" },
+      { word: "skole", emoji: "🏫", tier: 2, category: "skole" },
+      { word: "nisse", emoji: "🧝", tier: 2, category: "nisser" },
+      { word: "klods", emoji: "🟧", tier: 2, category: "lego" },
+      { word: "kaste", emoji: "🤾", tier: 2, category: "stikbold" },
+      { word: "vinde", emoji: "🏆", tier: 2, category: "braetspil" },
+
+      // Tier 3 (16 words, 2–3 distractors)
+      { word: "eevee",    emoji: "🦊",   tier: 3, category: "pokemon", spokenText: "i-vi" },
+      { word: "søster",   emoji: "👧",   tier: 3, category: "familie" },
+      { word: "mormor",   emoji: "👵",   tier: 3, category: "familie" },
+      { word: "farfar",   emoji: "👴",   tier: 3, category: "familie" },
+      { word: "blyant",   emoji: "✏️",   tier: 3, category: "skole" },
+      { word: "drible",   emoji: "⛹️",   tier: 3, category: "basketball" },
+      { word: "støvle",   emoji: "🥾",   tier: 3, category: "fodbold" },
+      { word: "nisser",   emoji: "🧝‍♂️", tier: 3, category: "nisser" },
+      { word: "fodbold",  emoji: "⚽️",   tier: 3, category: "fodbold" },
+      { word: "familie",  emoji: "👨‍👩‍👧‍👦", tier: 3, category: "familie" },
+      { word: "terning",  emoji: "🎲",   tier: 3, category: "braetspil" },
+      { word: "brikker",  emoji: "♟️",   tier: 3, category: "braetspil" },
+      { word: "pikachu",  emoji: "⚡️🐭", tier: 3, category: "pokemon" },
+      { word: "pokemon",  emoji: "🃏⚡️", tier: 3, category: "pokemon", spokenText: "pokémon" },
+      { word: "julelys",  emoji: "🕯️✨", tier: 3, category: "jul" },
+      { word: "julemand", emoji: "🎅",   tier: 3, category: "jul" },
+
+      // Tier 4 (14 words, 2–3 distractors)
+      { word: "juletræ",    emoji: "🎄",   tier: 4, category: "jul" },
+      { word: "målmand",    emoji: "🧤",   tier: 4, category: "fodbold" },
+      { word: "snemand",    emoji: "⛄️",   tier: 4, category: "jul" },
+      { word: "julesok",    emoji: "🧦",   tier: 4, category: "nisser" },
+      { word: "stikbold",   emoji: "🏐",   tier: 4, category: "stikbold" },
+      { word: "brætspil",   emoji: "🎲♟️", tier: 4, category: "braetspil" },
+      { word: "pokebold",   emoji: "🔴⚪️", tier: 4, category: "pokemon", spokenText: "pokébold" },
+      { word: "julegave",   emoji: "🎁✨", tier: 4, category: "jul" },
+      { word: "legoklods",  emoji: "🧱",   tier: 4, category: "lego" },
+      { word: "risengrød",  emoji: "🥣🎅", tier: 4, category: "nisser" },
+      { word: "basketball", emoji: "🏀",   tier: 4, category: "basketball" },
+      { word: "skoletaske", emoji: "🎒",   tier: 4, category: "skole" },
+      { word: "frikvarter", emoji: "🔔",   tier: 4, category: "skole" },
+      { word: "fodboldmål", emoji: "⚽️🥅", tier: 4, category: "fodbold" }
+    ];
+
+    const WORDS_BY_ID = Object.fromEntries(WORD_BANK.map(w => [w.word, w]));
+    const DANISH_VOWELS = ["A", "E", "I", "O", "U", "Y", "Æ", "Ø", "Å"];
+    const DANISH_CONSONANTS = ["B", "D", "F", "G", "H", "J", "K", "L", "M", "N", "P", "R", "S", "T", "V"];
+    const DANISH_SPECIALS = ["Æ", "Ø", "Å"];
+    const PRAISE_PHRASES = ["Flot!", "Sådan!", "Sejt!", "Super!", "Mega godt!", "Hurra!", "Godt klaret!", "Fantastisk!"];
+
+    function upperDK(str) { return str.toLocaleUpperCase("da-DK"); }
+    function wordsForTier(tier) { return WORD_BANK.filter(w => w.tier === tier); }
+    function distractorCount(tier, len) {
+      if (tier === 1) return 0;
+      if (tier === 2) return len <= 4 ? 1 : 2;
+      if (tier === 3) return len <= 6 ? 2 : 3;
+      return len >= 10 ? 2 : 3;
+    }
+    function masteryThreshold(tier) {
+      return Math.max(1, Math.ceil(wordsForTier(tier).length * 0.75));
+    }
+
+    // =========================================================================
+    // iOS-tuned Danish Speech Manager (da-DK)
+    // =========================================================================
+    const speech = {
+      voice: null,
+      init() {
+        const pick = () => {
+          if (!("speechSynthesis" in window)) return;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const da = voices.filter(v => (v.lang || "").toLowerCase().startsWith("da"));
+          this.voice =
+            da.find(v => /premium|enhanced|forbedret/i.test(v.name)) ||
+            da.find(v => /sara|magnus|christel|jeppe/i.test(v.name)) ||
+            da[0] ||
+            null;
+        };
+        pick();
+        if ("speechSynthesis" in window && "onvoiceschanged" in window.speechSynthesis) {
+          window.speechSynthesis.onvoiceschanged = pick;
+        }
+      },
+      speak(text, rate = 0.85, pitch = 1.03) {
+        if (!("speechSynthesis" in window)) return;
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "da-DK";
+          if (this.voice) u.voice = this.voice;
+          u.rate = rate;
+          u.pitch = pitch;
+          u.onstart = () => this.setSpeaking(true);
+          u.onend = () => this.setSpeaking(false);
+          u.onerror = () => this.setSpeaking(false);
+          this.setSpeaking(true);
+          window.speechSynthesis.speak(u);
+        } catch (_) {
+          this.setSpeaking(false);
+        }
+      },
+      stop() {
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        this.setSpeaking(false);
+      },
+      setSpeaking(flag) {
+        const btn = document.getElementById("speakerBtn");
+        if (btn) btn.classList.toggle("speaking-pulse", flag);
+      }
+    };
+    speech.init();
+
+    // =========================================================================
+    // ProgressStore (localStorage with safe fallback)
+    // =========================================================================
+    const STORAGE_KEY = "dk.staveleg.playerProgress.v1";
+
+    function emptyProgress() {
+      return {
+        currentTier: 1,
+        wordRecords: {},
+        totalWordsCompleted: 0,
+        completedSessions: 0,
+        recentlyMasteredWordIDs: [],
+        lastSessionDate: null
+      };
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return emptyProgress();
+        return { ...emptyProgress(), ...JSON.parse(raw) };
+      } catch (_) {
+        return emptyProgress();
+      }
+    }
+
+    function saveProgress(p) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (_) {}
+    }
+
+    function isRecordMastered(rec) {
+      return Boolean(rec && rec.masteredWithoutHintCount > 0 && !rec.needsReview);
+    }
+    function masteredCountInTier(progress, tier) {
+      return wordsForTier(tier).filter(w => isRecordMastered(progress.wordRecords[w.word])).length;
+    }
+    function totalMasteredCount(progress) {
+      return Object.values(progress.wordRecords).filter(isRecordMastered).length;
+    }
+    function getWarmUpCandidates(progress) {
+      const result = [];
+      const seen = new Set();
+      for (const id of progress.recentlyMasteredWordIDs) {
+        if (seen.has(id)) continue;
+        if (isRecordMastered(progress.wordRecords[id]) && WORDS_BY_ID[id]) {
+          result.push(WORDS_BY_ID[id]);
+          seen.add(id);
+        }
+      }
+      const fallback = Object.values(progress.wordRecords)
+        .filter(isRecordMastered)
+        .sort((a, b) => (b.lastMasteredAt || 0) - (a.lastMasteredAt || 0));
+      for (const rec of fallback) {
+        if (!seen.has(rec.wordID) && WORDS_BY_ID[rec.wordID]) {
+          result.push(WORDS_BY_ID[rec.wordID]);
+          seen.add(rec.wordID);
+        }
+      }
+      return result;
+    }
+    function getReviewWords(progress) {
+      return Object.values(progress.wordRecords)
+        .filter(r => r.needsReview && WORDS_BY_ID[r.wordID])
+        .sort((a, b) => (a.lastPracticedAt || 0) - (b.lastPracticedAt || 0))
+        .map(r => WORDS_BY_ID[r.wordID]);
+    }
+
+    // =========================================================================
+    // SessionPlanner
+    // =========================================================================
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildProgressionRounds(count, progress, excluding) {
+      const used = new Set(excluding);
+      const result = [];
+      const reviewQueue = getReviewWords(progress).filter(w => w.tier <= progress.currentTier && !used.has(w.word));
+      const tierWords = wordsForTier(progress.currentTier);
+      const unseen = tierWords.filter(w => !used.has(w.word) && !(progress.wordRecords[w.word]?.attempts));
+      const seenUnmastered = tierWords
+        .filter(w => {
+          const r = progress.wordRecords[w.word];
+          return !used.has(w.word) && r && r.attempts > 0 && !isRecordMastered(r);
+        })
+        .sort((a, b) => (progress.wordRecords[a.word]?.lastPracticedAt || 0) - (progress.wordRecords[b.word]?.lastPracticedAt || 0));
+      const mastered = tierWords
+        .filter(w => !used.has(w.word) && isRecordMastered(progress.wordRecords[w.word]))
+        .sort((a, b) => (progress.wordRecords[a.word]?.lastPracticedAt || 0) - (progress.wordRecords[b.word]?.lastPracticedAt || 0));
+
+      const progQueue = [...unseen, ...seenUnmastered, ...mastered];
+      const fallback = WORD_BANK
+        .filter(w => w.tier <= progress.currentTier && !used.has(w.word))
+        .sort((a, b) => (progress.wordRecords[a.word]?.lastPracticedAt || 0) - (progress.wordRecords[b.word]?.lastPracticedAt || 0));
+
+      const popAvail = (q) => {
+        while (q.length) {
+          const item = q.shift();
+          if (!used.has(item.word)) return item;
+        }
+        return null;
+      };
+
+      const reviewSlots = new Set([1, 4]);
+      for (let i = 0; i < count; i++) {
+        if (reviewSlots.has(i)) {
+          const rev = popAvail(reviewQueue);
+          if (rev) { result.push({ word: rev, kind: "review" }); used.add(rev.word); continue; }
+        }
+        const prog = popAvail(progQueue);
+        if (prog) {
+          const isRev = Boolean(progress.wordRecords[prog.word]?.needsReview);
+          result.push({ word: prog, kind: isRev ? "review" : "progression" });
+          used.add(prog.word);
+          continue;
+        }
+        const rev2 = popAvail(reviewQueue);
+        if (rev2) { result.push({ word: rev2, kind: "review" }); used.add(rev2.word); continue; }
+        const fb = fallback.find(w => !used.has(w.word));
+        if (fb) { result.push({ word: fb, kind: "progression" }); used.add(fb.word); }
+      }
+      return result;
+    }
+
+    function buildSession(progress, includeWarmUp, sessionLength = 6) {
+      const rounds = [];
+      const used = new Set();
+      if (includeWarmUp) {
+        const warmUps = getWarmUpCandidates(progress).slice(0, 2);
+        for (const w of warmUps) { rounds.push({ word: w, kind: "warmUp" }); used.add(w.word); }
+      }
+      return [...rounds, ...buildProgressionRounds(Math.max(0, sessionLength - rounds.length), progress, used)];
+    }
+
+    let tileIdSeq = 1;
+    function generateTiles(wordObj) {
+      const letters = Array.from(upperDK(wordObj.word));
+      const tiles = letters.map(ch => ({ id: tileIdSeq++, letter: ch, isDistractor: false, isUsed: false }));
+      const extra = distractorCount(wordObj.tier, letters.length);
+      if (extra > 0) {
+        const excluded = new Set(letters);
+        const chosen = [];
+        const hasTriggerVowel = letters.some(l => ["A", "E", "O", "Æ", "Ø", "Å"].includes(l));
+        if (hasTriggerVowel && (wordObj.tier >= 3 || Math.random() < 0.35)) {
+          const specs = DANISH_SPECIALS.filter(l => !excluded.has(l));
+          if (specs.length) {
+            const pick = specs[Math.floor(Math.random() * specs.length)];
+            chosen.push(pick); excluded.add(pick);
+          }
+        }
+        if (chosen.length === 0 && chosen.length < extra) {
+          const vowels = DANISH_VOWELS.filter(l => !excluded.has(l));
+          if (vowels.length) {
+            const pick = vowels[Math.floor(Math.random() * vowels.length)];
+            chosen.push(pick); excluded.add(pick);
+          }
+        }
+        const cons = shuffle(DANISH_CONSONANTS.filter(l => !excluded.has(l)));
+        while (chosen.length < extra && cons.length) {
+          const c = cons.pop(); chosen.push(c); excluded.add(c);
+        }
+        for (const l of chosen) tiles.push({ id: tileIdSeq++, letter: l, isDistractor: true, isUsed: false });
+      }
+
+      const distinct = new Set(tiles.map(t => t.letter)).size > 1;
+      let out = shuffle(tiles);
+      const startsExact = (arr) => letters.every((ch, idx) => arr[idx] && arr[idx].letter === ch);
+      if (distinct && tiles.length >= 2) {
+        let tries = 0;
+        while (tries < 12 && startsExact(out)) { out = shuffle(tiles); tries++; }
+        if (startsExact(out)) {
+          const idx = out.findIndex(t => t.letter !== out[0].letter);
+          if (idx > 0) [out[0], out[idx]] = [out[idx], out[0]];
+        }
+      }
+      return out;
+    }
+
+    function balancedRows(tiles) {
+      const n = tiles.length;
+      if (n <= 4) return [tiles];
+      const map = {
+        5: [3, 2], 6: [3, 3], 7: [4, 3], 8: [4, 4],
+        9: [5, 4], 10: [5, 5], 11: [4, 4, 3], 12: [4, 4, 4], 13: [5, 4, 4]
+      };
+      const sizes = map[n] || [5, 5, n - 10];
+      const rows = [];
+      let cursor = 0;
+      for (const s of sizes) { rows.push(tiles.slice(cursor, cursor + s)); cursor += s; }
+      return rows;
+    }
+
+    // =========================================================================
+    // Confetti & Stars Canvas
+    // =========================================================================
+    const confetti = {
+      canvas: document.getElementById("confettiCanvas"),
+      particles: [],
+      startTime: null,
+      duration: 2100,
+      raf: null,
+      fire() {
+        const dpr = window.devicePixelRatio || 1;
+        this.canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+        this.canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+        const palette = ["#FFC224", "#3DC775", "#389EF9", "#FC738A", "#A670F5", "#FF9433"];
+        const shapes = ["star", "ribbon", "ribbon", "dot"];
+        this.particles = Array.from({ length: 54 }, (_, i) => {
+          const angle = -Math.PI * (0.08 + Math.random() * 0.84);
+          const speed = 220 + Math.random() * 340;
+          return {
+            ox: 0.22 + Math.random() * 0.56,
+            oy: 0.26 + Math.random() * 0.16,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            g: 460 + Math.random() * 190,
+            wobble: 3 + Math.random() * 3.5,
+            phase: Math.random() * Math.PI * 2,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 14,
+            scale: 0.78 + Math.random() * 0.62,
+            color: palette[i % palette.length],
+            shape: shapes[i % shapes.length]
+          };
+        });
+        this.startTime = performance.now();
+        if (this.raf) cancelAnimationFrame(this.raf);
+        this.loop();
+      },
+      drawStar(ctx, r) {
+        const ir = r * 0.44;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r : ir;
+          const th = (i * Math.PI) / 5 - Math.PI / 2;
+          const x = Math.cos(th) * rad;
+          const y = Math.sin(th) * rad;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      },
+      loop() {
+        const elapsedMs = performance.now() - this.startTime;
+        const ctx = this.canvas.getContext("2d");
+        const dpr = window.devicePixelRatio || 1;
+        const w = this.canvas.width / dpr;
+        const h = this.canvas.height / dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        if (elapsedMs > this.duration) {
+          this.particles = [];
+          this.raf = null;
+          return;
+        }
+        const t = elapsedMs / 1000;
+        const progress = elapsedMs / this.duration;
+        const fade = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1;
+
+        for (const p of this.particles) {
+          const x = w * p.ox + p.vx * t + Math.sin(t * p.wobble + p.phase) * 14;
+          const y = h * p.oy + p.vy * t + 0.5 * p.g * t * t;
+          const rot = p.angle + p.spin * t;
+          const sc = p.scale * (0.9 + 0.1 * Math.sin(t * 6 + p.phase));
+
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.scale(sc, sc);
+          ctx.fillStyle = p.color;
+
+          if (p.shape === "star") {
+            this.drawStar(ctx, 9);
+          } else if (p.shape === "ribbon") {
+            if (ctx.roundRect) {
+              ctx.beginPath(); ctx.roundRect(-6, -3.5, 12, 7, 2.5); ctx.fill();
+            } else {
+              ctx.fillRect(-6, -3.5, 12, 7);
+            }
+          } else {
+            ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+        this.raf = requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    // =========================================================================
+    // Game State & Controller
+    // =========================================================================
+    const state = {
+      screen: "home",
+      progress: loadProgress(),
+      hasCompletedLaunchWarmUp: false,
+      sessionRounds: [],
+      currentIndex: 0,
+      completedInSession: 0,
+      sessionHadTierUp: null,
+
+      placedLetters: [],
+      tiles: [],
+      usedHint: false,
+      hintedTileId: null,
+      hintedSlotIndex: null,
+      isCelebrating: false,
+      celebrationPraise: "",
+      newlyPromotedTier: null,
+      lastPraise: null,
+
+      autoAdvanceTimer: null,
+      speakTimer: null
+    };
+
+    function clearTimers() {
+      if (state.autoAdvanceTimer) { clearTimeout(state.autoAdvanceTimer); state.autoAdvanceTimer = null; }
+      if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
+    }
+    function currentRound() { return state.sessionRounds[state.currentIndex] || null; }
+    function activeSlotIndex() { return state.placedLetters.findIndex(ch => ch === null); }
+
+    function startSession() {
+      clearTimers();
+      const warmUps = getWarmUpCandidates(state.progress);
+      const shouldWarmUp = !state.hasCompletedLaunchWarmUp && warmUps.length > 0;
+      state.sessionRounds = buildSession(state.progress, shouldWarmUp, 6);
+      state.currentIndex = 0;
+      state.completedInSession = 0;
+      state.sessionHadTierUp = null;
+      state.screen = "playing";
+      // Speak synchronously inside the user tap so iOS Safari unlocks speechSynthesis immediately!
+      prepareRound(false);
+      render();
+      const first = currentRound();
+      if (first) speech.speak(first.word.spokenText || first.word.word, 0.85, 1.03);
+    }
+
+    function prepareRound(autoSpeak) {
+      clearTimers();
+      const round = currentRound();
+      if (!round) { state.screen = "home"; render(); return; }
+      const letters = Array.from(upperDK(round.word.word));
+      state.placedLetters = letters.map(() => null);
+      state.tiles = generateTiles(round.word);
+      state.usedHint = false;
+      state.hintedTileId = null;
+      state.hintedSlotIndex = null;
+      state.isCelebrating = false;
+      state.celebrationPraise = "";
+      state.newlyPromotedTier = null;
+
+      if (autoSpeak) {
+        state.speakTimer = setTimeout(() => {
+          const r = currentRound();
+          if (r && state.screen === "playing") {
+            speech.speak(r.word.spokenText || r.word.word, 0.85, 1.03);
+          }
+        }, 240);
+      }
+    }
+
+    function repeatWord() {
+      const r = currentRound();
+      if (!r) return;
+      if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
+      speech.speak(r.word.spokenText || r.word.word, 0.85, 1.03);
+    }
+
+    function placeTile(tile, slotIdx) {
+      tile.isUsed = true;
+      state.placedLetters[slotIdx] = tile.letter;
+      state.hintedTileId = null;
+      state.hintedSlotIndex = null;
+
+      if (!state.placedLetters.includes(null)) {
+        completeCurrentWord();
+      } else {
+        renderGame(slotIdx);
+      }
+    }
+
+    function tapTile(tileId, btnEl) {
+      if (state.isCelebrating) return;
+      const tile = state.tiles.find(t => t.id === tileId);
+      const r = currentRound();
+      const slotIdx = activeSlotIndex();
+      if (!tile || tile.isUsed || !r || slotIdx === -1) return;
+
+      const expected = Array.from(upperDK(r.word.word))[slotIdx];
+      if (tile.letter === expected) {
+        placeTile(tile, slotIdx);
+      } else if (btnEl) {
+        btnEl.classList.remove("wiggle-now", "tile-soft-flash");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("wiggle-now", "tile-soft-flash");
+        setTimeout(() => btnEl.classList.remove("tile-soft-flash"), 360);
+      }
+    }
+
+    function requestHint() {
+      if (state.isCelebrating) return;
+      const r = currentRound();
+      const slotIdx = activeSlotIndex();
+      if (!r || slotIdx === -1) return;
+
+      const expected = Array.from(upperDK(r.word.word))[slotIdx];
+      const match = state.tiles.find(t => !t.isUsed && t.letter === expected);
+      if (!match) return;
+
+      state.usedHint = true;
+      if (state.hintedSlotIndex === slotIdx && state.hintedTileId !== null) {
+        placeTile(match, slotIdx);
+      } else {
+        state.hintedSlotIndex = slotIdx;
+        state.hintedTileId = match.id;
+        renderGame();
+      }
+    }
+
+    function completeCurrentWord() {
+      const r = currentRound();
+      if (!r) return;
+      const w = r.word;
+      const now = Date.now();
+
+      const rec = state.progress.wordRecords[w.word] || {
+        wordID: w.word, attempts: 0, masteredWithoutHintCount: 0,
+        hintCount: 0, needsReview: false, lastPracticedAt: null, lastMasteredAt: null
+      };
+      rec.attempts += 1;
+      rec.lastPracticedAt = now;
+
+      if (state.usedHint) {
+        rec.hintCount += 1;
+        rec.needsReview = true;
+        state.progress.recentlyMasteredWordIDs = state.progress.recentlyMasteredWordIDs.filter(id => id !== w.word);
+      } else {
+        rec.masteredWithoutHintCount += 1;
+        rec.needsReview = false;
+        rec.lastMasteredAt = now;
+        state.progress.recentlyMasteredWordIDs = [
+          w.word, ...state.progress.recentlyMasteredWordIDs.filter(id => id !== w.word)
+        ].slice(0, 20);
+      }
+
+      state.progress.wordRecords[w.word] = rec;
+      state.progress.totalWordsCompleted += 1;
+      state.progress.lastSessionDate = now;
+
+      let promoted = null;
+      if (state.progress.currentTier < 4) {
+        if (masteredCountInTier(state.progress, state.progress.currentTier) >= masteryThreshold(state.progress.currentTier)) {
+          state.progress.currentTier += 1;
+          promoted = state.progress.currentTier;
+        }
+      }
+      saveProgress(state.progress);
+
+      state.completedInSession = state.currentIndex + 1;
+      if (r.kind === "warmUp") {
+        const nextRound = state.sessionRounds[state.currentIndex + 1];
+        if (!nextRound || nextRound.kind !== "warmUp") state.hasCompletedLaunchWarmUp = true;
+      }
+
+      if (promoted) {
+        state.newlyPromotedTier = promoted;
+        state.sessionHadTierUp = promoted;
+        state.celebrationPraise = "Nyt niveau!";
+        const rem = state.sessionRounds.length - (state.currentIndex + 1);
+        if (rem > 0) {
+          const doneIDs = new Set(state.sessionRounds.slice(0, state.currentIndex + 1).map(x => x.word.word));
+          state.sessionRounds = [
+            ...state.sessionRounds.slice(0, state.currentIndex + 1),
+            ...buildProgressionRounds(rem, state.progress, doneIDs)
+          ];
+        }
+        speech.speak("Hurra! Du kom på et nyt niveau!", 0.90, 1.08);
+      } else {
+        const choices = PRAISE_PHRASES.filter(p => p !== state.lastPraise);
+        const phrase = choices[Math.floor(Math.random() * choices.length)] || "Flot!";
+        state.lastPraise = phrase;
+        state.celebrationPraise = phrase;
+        speech.speak(phrase, 0.95, 1.08);
+      }
+
+      state.isCelebrating = true;
+      renderGame();
+      confetti.fire();
+
+      state.autoAdvanceTimer = setTimeout(() => advanceToNextRound(false), promoted ? 2800 : 2200);
+    }
+
+    function advanceToNextRound(fromUserTap = false) {
+      clearTimers();
+      if (!state.isCelebrating) return;
+
+      if (state.currentIndex + 1 < state.sessionRounds.length) {
+        state.currentIndex += 1;
+        prepareRound(!fromUserTap);
+        render();
+        if (fromUserTap) {
+          const r = currentRound();
+          if (r) speech.speak(r.word.spokenText || r.word.word, 0.85, 1.03);
+        }
+      } else {
+        state.hasCompletedLaunchWarmUp = true;
+        state.progress.completedSessions += 1;
+        state.progress.lastSessionDate = Date.now();
+        saveProgress(state.progress);
+        state.isCelebrating = false;
+        state.screen = "complete";
+        render();
+        confetti.fire();
+        speech.speak("Sådan! Du klarede hele runden!", 0.90, 1.08);
+      }
+    }
+
+    function returnHome() {
+      clearTimers();
+      speech.stop();
+      state.screen = "home";
+      render();
+    }
+
+    // =========================================================================
+    // Rendering
+    // =========================================================================
+    function usableWidth() {
+      return Math.max(280, Math.min(440, window.innerWidth) - 32);
+    }
+
+    function render() {
+      document.getElementById("homeScreen").classList.toggle("hidden", state.screen !== "home");
+      document.getElementById("gameScreen").classList.toggle("hidden", state.screen !== "playing");
+      document.getElementById("completeScreen").classList.toggle("hidden", state.screen !== "complete");
+      if (state.screen === "home") renderHome();
+      if (state.screen === "playing") renderGame();
+      if (state.screen === "complete") renderComplete();
+    }
+
+    function renderHome() {
+      const badge = document.getElementById("homeStarsBadge");
+      const total = state.progress.totalWordsCompleted;
+      badge.classList.toggle("hidden", total <= 0);
+      document.getElementById("homeStarsCount").textContent = String(total);
+
+      const ladder = document.getElementById("homeTierLadder");
+      ladder.innerHTML = "";
+      for (let t = 1; t <= 4; t++) {
+        const reached = t <= state.progress.currentTier;
+        const current = t === state.progress.currentTier;
+        const dot = document.createElement("div");
+        dot.style.width = current ? "42px" : "32px";
+        dot.style.height = current ? "42px" : "32px";
+        dot.style.borderRadius = "50%";
+        dot.style.display = "flex";
+        dot.style.alignItems = "center";
+        dot.style.justifyContent = "center";
+        dot.style.background = reached ? TIER_META[t].color : "rgba(196,214,234,0.5)";
+        dot.style.boxShadow = current ? `0 4px 12px ${TIER_META[t].color}66` : "none";
+        dot.innerHTML = reached
+          ? `<span style="font-size:${current ? 19 : 14}px;line-height:1;color:#fff;">★</span>`
+          : `<span style="font-size:14px;line-height:1;color:#8EA0B8;">☆</span>`;
+        ladder.appendChild(dot);
+      }
+    }
+
+    function renderGame(justFilledSlot = -1) {
+      const r = currentRound();
+      if (!r) return;
+      const availW = usableWidth();
+      const isCompact = window.innerHeight < 700;
+
+      // 1. Progress bar
+      const bar = document.getElementById("progressBar");
+      bar.innerHTML = "";
+      state.sessionRounds.forEach((round, idx) => {
+        const completed = idx < state.completedInSession;
+        const current = idx === state.currentIndex && !completed;
+        const cap = document.createElement("div");
+        cap.className = "progress-cap";
+        if (completed) {
+          cap.style.background = "#FCBF26";
+          cap.innerHTML = `<span style="font-size:12px;color:#fff;line-height:1;">★</span>`;
+        } else if (current) {
+          const isWarm = round.kind === "warmUp";
+          cap.style.background = isWarm ? "rgba(252,143,92,0.25)" : "rgba(51,153,245,0.24)";
+          cap.style.border = `2px solid ${isWarm ? "#FC8F5C" : "#3399F5"}`;
+          if (isWarm) cap.innerHTML = `<span style="font-size:12px;line-height:1;">☀️</span>`;
+        } else {
+          cap.style.background = "rgba(196,214,234,0.45)";
+        }
+        bar.appendChild(cap);
+      });
+
+      // 2. Tier badge
+      const tierBadge = document.getElementById("gameTierBadge");
+      tierBadge.style.background = TIER_META[r.word.tier].color;
+      tierBadge.innerHTML = "★".repeat(r.word.tier)
+        .split("").map(() => `<span style="font-size:12px;line-height:1;">★</span>`).join("");
+
+      // 3. Prompt Card & Emoji
+      const emojiEl = document.getElementById("wordEmoji");
+      const graphemeCount = (typeof Intl !== "undefined" && Intl.Segmenter)
+        ? [...new Intl.Segmenter("da", { granularity: "grapheme" }).segment(r.word.emoji)].length
+        : 1;
+      emojiEl.textContent = r.word.emoji;
+      const baseEmoji = isCompact ? 76 : 92;
+      emojiEl.style.fontSize = `${graphemeCount > 1 ? Math.round(baseEmoji * 0.74) : baseEmoji}px`;
+
+      document.getElementById("promptCard").style.borderColor = state.isCelebrating ? "#3DC275" : "transparent";
+
+      const praiseBadge = document.getElementById("praiseBadge");
+      if (state.isCelebrating && state.celebrationPraise) {
+        praiseBadge.classList.remove("hidden");
+        praiseBadge.style.background = state.newlyPromotedTier ? "#D18F14" : "#38C470";
+        praiseBadge.innerHTML = `<span>${state.newlyPromotedTier ? "✨" : "⭐"}</span><span>${state.celebrationPraise}</span>`;
+      } else {
+        praiseBadge.classList.add("hidden");
+      }
+
+      // 4. Letter Slots
+      const slotsEl = document.getElementById("letterSlots");
+      const count = state.placedLetters.length;
+      const gap = count >= 8 ? 4 : 7;
+      const slotW = Math.min(56, Math.max(28, Math.floor((availW - gap * (count - 1)) / count)));
+      const slotH = Math.min(66, Math.max(44, Math.round(slotW * 1.18)));
+      const fontSize = Math.min(34, Math.max(19, Math.round(slotW * 0.62)));
+      const activeIdx = activeSlotIndex();
+
+      slotsEl.style.gap = `${gap}px`;
+      slotsEl.innerHTML = "";
+      state.placedLetters.forEach((letter, idx) => {
+        const isActive = !state.isCelebrating && idx === activeIdx;
+        const isHinted = state.hintedSlotIndex === idx && state.hintedTileId !== null;
+        const slot = document.createElement("div");
+        slot.className = "slot-box";
+        slot.style.width = `${slotW}px`;
+        slot.style.height = `${slotH}px`;
+        slot.style.borderRadius = `${Math.max(10, Math.min(16, Math.round(slotW * 0.28)))}px`;
+        slot.style.fontSize = `${fontSize}px`;
+
+        if (letter !== null) {
+          slot.style.background = "#E3FAED";
+          slot.style.border = "2.5px solid #3DC275";
+          slot.style.color = "#1F3352";
+          slot.textContent = letter;
+          if (idx === justFilledSlot) slot.classList.add("slot-pop");
+          if (state.isCelebrating) {
+            slot.classList.add("slot-celebrate");
+            slot.style.animationDelay = `${idx * 55}ms`;
+          }
+        } else if (isHinted) {
+          slot.style.background = "#FFF5C7";
+          slot.style.border = "2.5px solid #FCC22E";
+          slot.innerHTML = `<span class="slot-cursor" style="position:absolute;bottom:8px;width:${Math.max(12, Math.round(slotW * 0.46))}px;height:4px;border-radius:999px;background:#FCC22E;"></span>`;
+        } else if (isActive) {
+          slot.style.background = "#F0F7FF";
+          slot.style.border = "2.5px solid #389EF5";
+          slot.style.boxShadow = "0 2px 8px rgba(56,158,245,0.22)";
+          slot.innerHTML = `<span class="slot-cursor" style="position:absolute;bottom:8px;width:${Math.max(12, Math.round(slotW * 0.46))}px;height:4px;border-radius:999px;background:#389EF5;"></span>`;
+        } else {
+          slot.style.background = "#F0F7FF";
+          slot.style.border = "2px solid #C4D9F0";
+        }
+        slotsEl.appendChild(slot);
+      });
+
+      // 5. Hint / Next button
+      const hintBtn = document.getElementById("hintBtn");
+      const nextBtn = document.getElementById("nextWordBtn");
+      hintBtn.classList.toggle("hidden", state.isCelebrating);
+      nextBtn.classList.toggle("hidden", !state.isCelebrating);
+      const isHintActive = state.hintedSlotIndex === activeIdx && state.hintedTileId !== null;
+      hintBtn.classList.toggle("btn-hint-active", isHintActive);
+
+      // 6. Chunky Letter Tiles Tray
+      const tray = document.getElementById("tileTray");
+      const rows = balancedRows(state.tiles);
+      const maxCols = Math.max(...rows.map(row => row.length), 4);
+      const hGap = maxCols >= 5 ? 8 : 11;
+      const rawW = Math.floor((availW - hGap * (maxCols - 1)) / maxCols);
+      const tileW = Math.min(74, Math.max(54, rawW));
+      const maxH = rows.length >= 3 ? (isCompact ? 54 : 62) : (isCompact ? 62 : 70);
+      const tileH = Math.min(maxH, Math.max(52, Math.round(tileW * 0.96)));
+
+      tray.innerHTML = "";
+      rows.forEach(row => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "tile-row";
+        rowDiv.style.gap = `${hGap}px`;
+
+        row.forEach(tile => {
+          if (tile.isUsed) {
+            const ghost = document.createElement("div");
+            ghost.style.width = `${tileW}px`;
+            ghost.style.height = `${tileH}px`;
+            ghost.style.borderRadius = "18px";
+            ghost.style.background = "rgba(240,247,255,0.65)";
+            ghost.style.border = "1.5px dashed rgba(196,217,240,0.7)";
+            ghost.style.marginBottom = "5px";
+            rowDiv.appendChild(ghost);
+          } else {
+            const btn = document.createElement("button");
+            const isHinted = tile.id === state.hintedTileId;
+            btn.className = `chunky-btn letter-tile ${isHinted ? "tile-hinted" : ""}`;
+            btn.style.width = `${tileW}px`;
+            btn.style.height = `${tileH}px`;
+            btn.style.borderRadius = "18px";
+            btn.style.fontSize = `${Math.min(32, Math.round(tileH * 0.52))}px`;
+            btn.style.marginBottom = "5px";
+            btn.setAttribute("aria-label", `Bogstavet ${tile.letter}`);
+            btn.innerHTML = tile.letter + (isHinted
+              ? `<span style="position:absolute;top:4px;right:6px;font-size:12px;line-height:1;">✨</span>`
+              : "");
+            btn.addEventListener("click", () => tapTile(tile.id, btn));
+            rowDiv.appendChild(btn);
+          }
+        });
+        tray.appendChild(rowDiv);
+      });
+    }
+
+    function renderComplete() {
+      const badge = document.getElementById("completeTierBadge");
+      if (state.sessionHadTierUp) {
+        const t = state.sessionHadTierUp;
+        badge.classList.remove("hidden");
+        badge.style.background = TIER_META[t].color;
+        badge.innerHTML = `<span>${"★".repeat(t)}</span><span>${TIER_META[t].title}</span>`;
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // Parent Overview Sheet
+    // =========================================================================
+    function renderParentSheet() {
+      const c = document.getElementById("parentSheetContent");
+      const p = state.progress;
+      const warmUps = getWarmUpCandidates(p).slice(0, 2);
+      const reviews = getReviewWords(p);
+
+      let tiersHtml = "";
+      for (let t = 1; t <= 4; t++) {
+        const total = wordsForTier(t).length;
+        const mastered = masteredCountInTier(p, t);
+        const thresh = masteryThreshold(t);
+        const pct = Math.round((mastered / total) * 100);
+        const active = p.currentTier === t;
+        tiersHtml += `
+          <button data-set-tier="${t}" class="p-tier-btn ${active ? "active" : ""}">
+            <div class="p-row" style="margin-bottom:4px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong>${TIER_META[t].title}</strong>
+                ${active ? `<span style="font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;color:#fff;background:${TIER_META[t].color}">Aktiv</span>` : ""}
+              </div>
+              <span style="font-size:13px;color:#64748B;font-variant-numeric:tabular-nums;">${mastered}/${total}</span>
+            </div>
+            <div style="font-size:12px;color:#64748B;">${TIER_META[t].subtitle}</div>
+            <div class="p-bar-track"><div class="p-bar-fill" style="width:${pct}%;background:${TIER_META[t].color};"></div></div>
+            ${t < 4 ? `<div style="font-size:12px;color:#94A3B8;margin-top:4px;">Næste niveau ved ${thresh} mestrede ord</div>` : ""}
+          </button>`;
+      }
+
+      const warmUpHtml = warmUps.length
+        ? warmUps.map(w => `
+            <div class="p-row" style="padding:4px 0;border-bottom:1px solid #F1F5F9;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:20px;">${w.emoji}</span>
+                <strong style="font-family:ui-monospace,monospace;">${upperDK(w.word)}</strong>
+              </div>
+              <span style="font-size:12px;color:#94A3B8;">${TIER_META[w.tier].title}</span>
+            </div>`).join("")
+        : `<div style="font-size:13px;color:#64748B;">Ingen opvarmningsord endnu — de første mestrede ord bruges automatisk ved næste session.</div>`;
+
+      const reviewHtml = reviews.length
+        ? reviews.map(w => `
+            <div class="p-row" style="padding:4px 0;border-bottom:1px solid #F1F5F9;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:20px;">${w.emoji}</span>
+                <div>
+                  <div style="font-weight:800;font-family:ui-monospace,monospace;">${upperDK(w.word)}</div>
+                  <div style="font-size:12px;color:#94A3B8;">${CATEGORY_NAMES[w.category]}</div>
+                </div>
+              </div>
+              <span style="font-size:13px;font-weight:700;color:#D97706;">💡 ${p.wordRecords[w.word]?.hintCount || 1}</span>
+            </div>`).join("")
+        : `<div style="font-size:13px;color:#64748B;">Ingen ord venter på ekstra øvelse lige nu.</div>`;
+
+      c.innerHTML = `
+        <div class="p-card">
+          <div class="p-label">Overblik</div>
+          <div class="p-row"><span>Nuværende niveau</span><strong>${TIER_META[p.currentTier].title}</strong></div>
+          <div class="p-row"><span>Mestrede ord</span><strong>${totalMasteredCount(p)} af ${WORD_BANK.length}</strong></div>
+          <div class="p-row"><span>Ord til ekstra øvelse</span><strong>${reviews.length}</strong></div>
+          <div class="p-row"><span>Gennemførte runder</span><strong>${p.completedSessions}</strong></div>
+        </div>
+
+        <div class="p-label" style="padding-left:4px;">Niveauer (tryk for at skifte)</div>
+        ${tiersHtml}
+
+        <div class="p-card">
+          <div class="p-label">Næste opvarmning (2 ord)</div>
+          ${warmUpHtml}
+        </div>
+
+        <div class="p-card">
+          <div class="p-label">Ord med hint (blandes naturligt ind)</div>
+          ${reviewHtml}
+        </div>
+
+        <button id="resetProgressBtn" class="p-reset-btn">Nulstil alt fremskridt</button>
+      `;
+
+      c.querySelectorAll("[data-set-tier]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.progress.currentTier = Number(btn.getAttribute("data-set-tier"));
+          saveProgress(state.progress);
+          renderParentSheet();
+          renderHome();
+        });
+      });
+
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        if (confirm("Vil du nulstille alt fremskridt til Niveau 1?")) {
+          state.progress = emptyProgress();
+          state.hasCompletedLaunchWarmUp = false;
+          saveProgress(state.progress);
+          closeParentSheet();
+          returnHome();
+        }
+      });
+    }
+
+    function openParentSheet() {
+      renderParentSheet();
+      document.getElementById("parentSheetBackdrop").classList.remove("hidden");
+    }
+    function closeParentSheet() {
+      document.getElementById("parentSheetBackdrop").classList.add("hidden");
+    }
+
+    // Event bindings
+    document.getElementById("playBtn").addEventListener("click", startSession);
+    document.getElementById("playAgainBtn").addEventListener("click", startSession);
+    document.getElementById("gameHomeBtn").addEventListener("click", returnHome);
+    document.getElementById("completeHomeBtn").addEventListener("click", returnHome);
+    document.getElementById("speakerBtn").addEventListener("click", repeatWord);
+    document.getElementById("emojiCardBtn").addEventListener("click", repeatWord);
+    document.getElementById("hintBtn").addEventListener("click", requestHint);
+    document.getElementById("nextWordBtn").addEventListener("click", () => advanceToNextRound(true));
+    document.getElementById("openParentBtn").addEventListener("click", openParentSheet);
+    document.getElementById("closeParentBtn").addEventListener("click", closeParentSheet);
+    document.getElementById("parentSheetBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "parentSheetBackdrop") closeParentSheet();
+    });
+
+    // Returning after 30+ minutes away triggers a fresh 2-word confidence warm-up
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.screen === "home") {
+        const last = state.progress.lastSessionDate;
+        if (last && Date.now() - last >= 30 * 60 * 1000) {
+          state.hasCompletedLaunchWarmUp = false;
+        }
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.screen === "playing") renderGame();
+    });
+
+    render();
+  </script>
+</body>
+</html>
