@@ -1,0 +1,54 @@
+name: Byg StaveLeg iPhone-app (.ipa)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    name: Byg StaveLeg.ipa (iOS)
+    runs-on: macos-15
+
+    steps:
+      - name: Hent kildekode
+        uses: actions/checkout@v4
+
+      - name: Vis Xcode-version
+        run: xcodebuild -version
+
+      - name: Byg usigneret iOS-app (Release)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project StaveLeg.xcodeproj \
+            -scheme StaveLeg \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Pak som StaveLeg.ipa (klar til Sideloadly / AltStore)
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/StaveLeg.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Fejl: Fandt ikke $APP_PATH"
+            exit 1
+          fi
+
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          (cd build/ipa && zip -r -y ../StaveLeg.ipa Payload)
+          ls -lh build/StaveLeg.ipa
+
+      - name: Upload StaveLeg.ipa som artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StaveLeg-iOS-IPA
+          path: build/StaveLeg.ipa
+          retention-days: 30
