@@ -21,7 +21,7 @@ WEB_PATH = ROOT / "docs" / "index.html"
 
 ALLOWED_CATEGORIES = {
     "skole", "lego", "stikbold", "basketball", "fodbold",
-    "braetspil", "jul", "nisser", "familie",
+    "braetspil", "jul", "nisser", "familie", "navne",
 }
 
 BANNED_WORDS = {
@@ -38,8 +38,9 @@ REJECTED_AMBIGUOUS_PAIRS = {
     ("nisser", "🧝‍♂️"),
 }
 
-# Only intentional base -> compound cross-tier emoji reuse is allowed
-ALLOWED_CROSS_TIER_SHARED_EMOJIS = {"🧱", "⚽️"}
+# Only intentional base -> compound cross-tier emoji reuse + human M/K icons for personal names are allowed
+ALLOWED_CROSS_TIER_SHARED_EMOJIS = {"🧱", "⚽️", "👨", "👩"}
+NAME_HUMAN_EMOJIS = {"👨", "👩"}
 
 
 def parse_swift_wordbank(path: Path):
@@ -100,8 +101,11 @@ def validate(check_web: bool = True) -> int:
         w, em, t, cat, note = e["word"], e["emoji"], e["tier"], e["category"], e["iconNote"]
         by_tier[t].append(w)
         by_cat[cat] += 1
-        emoji_by_tier[t][em].append(w)
-        emoji_global[em].append((w, t))
+        if cat != "navne":
+            emoji_by_tier[t][em].append(w)
+            emoji_global[em].append((w, t))
+        elif em not in NAME_HUMAN_EMOJIS:
+            errors.append(f"Name '{w}' must use a M/K human icon (👨/👩), got {em}")
 
         if w in BANNED_WORDS or cat == "pokemon":
             errors.append(f"Banned Pokémon word/category found: {w} ({cat})")
@@ -123,8 +127,8 @@ def validate(check_web: bool = True) -> int:
             errors.append(f"Tier 4 word '{w}' has unexpected length {len(w)}")
 
     for t in (1, 2, 3, 4):
-        if len(by_tier[t]) != 60:
-            errors.append(f"Tier {t} has {len(by_tier[t])} words (expected 60)")
+        if len(by_tier[t]) < 60:
+            errors.append(f"Tier {t} has {len(by_tier[t])} words (expected >= 60)")
         for em, ws in emoji_by_tier[t].items():
             if len(ws) > 1:
                 errors.append(f"Same-tier emoji collision in Tier {t}: {em} used by {ws}")

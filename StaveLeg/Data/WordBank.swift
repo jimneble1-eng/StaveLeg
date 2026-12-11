@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Central Danish word database for StaveLeg (240 icon-validated Danish words, 60 per tier).
+/// Central Danish word database for StaveLeg (252 icon-validated Danish words across 4 tiers).
 ///
 /// ICON CLARITY GUARANTEE:
 /// Every word below has been evaluated and validated by `scripts/validate_wordbank.py`
@@ -16,7 +16,7 @@ import SwiftUI
 /// 3. Keep words <= 11 letters so slots stay crisp on iPhone SE portrait screens.
 enum WordBank {
 
-    /// Full ordered list of all 240 words across all tiers.
+    /// Full ordered list of all 252 words across all tiers.
     static let allWords: [WordItem] = tier1 + tier2 + tier3 + tier4
 
     /// Quick lookup by word ID (normalized lowercase Danish word).
@@ -38,25 +38,30 @@ enum WordBank {
         wordsByID[id]
     }
 
-    // MARK: - Tier 1 (60 words): Warm-up / 2–4 letters, phonetic (lydrette), 0 distractors
+    // MARK: - Tier 1 (65 words): Warm-up / 2–4 letters, phonetic (lydrette), 0 distractors
 
     static let tier1: [WordItem] = [
         WordItem(word: "is",   emoji: "🍦",   tier: .tier1, category: .familie),   // ✓ Isvaffel
         WordItem(word: "mor",  emoji: "👩",   tier: .tier1, category: .familie),   // ✓ Mor
         WordItem(word: "far",  emoji: "👨",   tier: .tier1, category: .familie),   // ✓ Far
+        WordItem(word: "jim",  emoji: "👨",   tier: .tier1, category: .navne, spokenText: "Jim"),   // ✓ Navn (M)
         WordItem(word: "jul",  emoji: "🎄🎁", tier: .tier1, category: .jul),       // ✓ Juletræ og gave = jul
         WordItem(word: "mål",  emoji: "🥅",   tier: .tier1, category: .fodbold),   // ✓ Fodboldmål
         WordItem(word: "bil",  emoji: "🚗",   tier: .tier1, category: .lego),      // ✓ Bil
         WordItem(word: "bog",  emoji: "📖",   tier: .tier1, category: .skole),     // ✓ Åben bog
+        WordItem(word: "anna", emoji: "👩",   tier: .tier1, category: .navne, spokenText: "Anna"),  // ✓ Navn (K)
         WordItem(word: "sne",  emoji: "❄️",   tier: .tier1, category: .jul),       // ✓ Snefnug
         WordItem(word: "kat",  emoji: "🐱",   tier: .tier1, category: .familie),   // ✓ Kat
         WordItem(word: "sol",  emoji: "☀️",   tier: .tier1, category: .skole),     // ✓ Sol
+        WordItem(word: "theo", emoji: "👨",   tier: .tier1, category: .navne, spokenText: "Theo"),  // ✓ Navn (M)
         WordItem(word: "tog",  emoji: "🚂",   tier: .tier1, category: .lego),      // ✓ Tog
         WordItem(word: "hus",  emoji: "🏠",   tier: .tier1, category: .familie),   // ✓ Hus
         WordItem(word: "sko",  emoji: "👟",   tier: .tier1, category: .fodbold),   // ✓ Sko
+        WordItem(word: "anja", emoji: "👩",   tier: .tier1, category: .navne, spokenText: "Anja"),  // ✓ Navn (K)
         WordItem(word: "lys",  emoji: "🕯️",   tier: .tier1, category: .jul),       // ✓ Stearinlys
         WordItem(word: "ræv",  emoji: "🦊",   tier: .tier1, category: .nisser),    // ✓ Ræv
         WordItem(word: "fly",  emoji: "✈️",   tier: .tier1, category: .lego),      // ✓ Fly
+        WordItem(word: "iben", emoji: "👩",   tier: .tier1, category: .navne, spokenText: "Iben"),  // ✓ Navn (K)
         WordItem(word: "ur",   emoji: "🕐",   tier: .tier1, category: .skole),     // ✓ Ur
         WordItem(word: "ko",   emoji: "🐄",   tier: .tier1, category: .familie),   // ✓ Ko
         WordItem(word: "bi",   emoji: "🐝",   tier: .tier1, category: .skole),     // ✓ Bi
@@ -103,17 +108,20 @@ enum WordBank {
         WordItem(word: "grøn", emoji: "🟢",   tier: .tier1, category: .skole)      // ✓ Grøn farve
     ]
 
-    // MARK: - Tier 2 (60 words): Simple 4–5 letter words (1–2 distractor letters)
+    // MARK: - Tier 2 (63 words): Simple 4–5 letter words (1–2 distractor letters)
 
     static let tier2: [WordItem] = [
         WordItem(word: "lego",  emoji: "🧱",   tier: .tier2, category: .lego),       // ✓ Byggeklodser/lego
         WordItem(word: "bold",  emoji: "⚽️",   tier: .tier2, category: .fodbold),    // ✓ Fodbold
+        WordItem(word: "claus", emoji: "👨",   tier: .tier2, category: .navne, spokenText: "Claus"), // ✓ Navn (M)
         WordItem(word: "gave",  emoji: "🎁",   tier: .tier2, category: .jul),        // ✓ Indpakket gave
         WordItem(word: "bror",  emoji: "👦",   tier: .tier2, category: .familie),    // ✓ Dreng/bror
         WordItem(word: "kort",  emoji: "🃏",   tier: .tier2, category: .braetspil),  // ✓ Spillekort
+        WordItem(word: "ejner", emoji: "👨",   tier: .tier2, category: .navne, spokenText: "Ejner"), // ✓ Navn (M)
         WordItem(word: "kurv",  emoji: "🧺",   tier: .tier2, category: .basketball), // ✓ Kurv
         WordItem(word: "gran",  emoji: "🌲",   tier: .tier2, category: .jul),        // ✓ Grantræ
         WordItem(word: "grød",  emoji: "🥣",   tier: .tier2, category: .nisser),     // ✓ Skål grød
+        WordItem(word: "georg", emoji: "👨",   tier: .tier2, category: .navne, spokenText: "Georg"), // ✓ Navn (M)
         WordItem(word: "brik",  emoji: "♟️",   tier: .tier2, category: .braetspil),  // ✓ Spillebrik
         WordItem(word: "slot",  emoji: "🏰",   tier: .tier2, category: .lego),       // ✓ Slot
         WordItem(word: "kage",  emoji: "🎂",   tier: .tier2, category: .familie),    // ✓ Lagkage
@@ -168,18 +176,22 @@ enum WordBank {
         WordItem(word: "panda", emoji: "🐼",   tier: .tier2, category: .lego)        // ✓ Panda
     ]
 
-    // MARK: - Tier 3 (60 words): Medium 6–7 letter words + julemand (2–3 distractor letters)
+    // MARK: - Tier 3 (64 words): Medium 6–7 letter words + julemand (2–3 distractor letters)
 
     static let tier3: [WordItem] = [
+        WordItem(word: "elliot",   emoji: "👨",       tier: .tier3, category: .navne, spokenText: "Elliot"),   // ✓ Navn (M)
         WordItem(word: "søster",   emoji: "👧",       tier: .tier3, category: .familie),    // ✓ Pige/søster
         WordItem(word: "blyant",   emoji: "✏️",       tier: .tier3, category: .skole),      // ✓ Blyant
         WordItem(word: "drible",   emoji: "⛹️",       tier: .tier3, category: .basketball), // ✓ Dribler med basketball
+        WordItem(word: "thomas",   emoji: "👨",       tier: .tier3, category: .navne, spokenText: "Thomas"),   // ✓ Navn (M)
         WordItem(word: "støvle",   emoji: "🥾",       tier: .tier3, category: .fodbold),    // ✓ Støvle
         WordItem(word: "nisser",   emoji: "🧑‍🎄🧑‍🎄", tier: .tier3, category: .nisser),     // ✓ To nisser med rød hue
         WordItem(word: "skjold",   emoji: "🛡️",       tier: .tier3, category: .lego),       // ✓ Skjold
+        WordItem(word: "rasmus",   emoji: "👨",       tier: .tier3, category: .navne, spokenText: "Rasmus"),   // ✓ Navn (M)
         WordItem(word: "ballon",   emoji: "🎈",       tier: .tier3, category: .stikbold),   // ✓ Ballon
         WordItem(word: "cirkus",   emoji: "🎪",       tier: .tier3, category: .braetspil),  // ✓ Cirkustelt
         WordItem(word: "sløjfe",   emoji: "🎀",       tier: .tier3, category: .jul),        // ✓ Gavesløjfe
+        WordItem(word: "walther",  emoji: "👨",       tier: .tier3, category: .navne, spokenText: "Walther"),  // ✓ Navn (M)
         WordItem(word: "mormor",   emoji: "👵",       tier: .tier3, category: .familie),    // ✓ Mormor
         WordItem(word: "planet",   emoji: "🪐",       tier: .tier3, category: .lego),       // ✓ Planet med ring
         WordItem(word: "pensel",   emoji: "🖌️",       tier: .tier3, category: .skole),      // ✓ Malepensel

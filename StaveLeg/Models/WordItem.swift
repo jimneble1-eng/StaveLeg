@@ -11,6 +11,7 @@ enum WordCategory: String, CaseIterable, Codable, Identifiable {
     case jul
     case nisser
     case familie
+    case navne
 
     var id: String { rawValue }
 
@@ -26,6 +27,7 @@ enum WordCategory: String, CaseIterable, Codable, Identifiable {
         case .jul: return "Jul"
         case .nisser: return "Nisser"
         case .familie: return "Familie"
+        case .navne: return "Navne"
         }
     }
 
@@ -40,6 +42,7 @@ enum WordCategory: String, CaseIterable, Codable, Identifiable {
         case .jul: return "🎄"
         case .nisser: return "🧑‍🎄"
         case .familie: return "👨‍👩‍👧‍👦"
+        case .navne: return "👤"
         }
     }
 }

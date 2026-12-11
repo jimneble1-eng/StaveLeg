@@ -788,7 +788,7 @@
     }
 
     // =========================================================================
-    // WordBank (exact 240-word icon-validated mirror of StaveLeg/Data/WordBank.swift)
+    // WordBank (exact 252-word icon-validated mirror of StaveLeg/Data/WordBank.swift)
     // =========================================================================
     const TIER_META = {
       1: { title: "Niveau 1", subtitle: "Opvarmning · 2–4 bogstaver (lydrette)", color: "#3DBD75" },
@@ -800,27 +800,32 @@
     const CATEGORY_NAMES = {
       skole: "Skole", lego: "Lego", stikbold: "Stikbold",
       basketball: "Basketball", fodbold: "Fodbold", braetspil: "Brætspil",
-      jul: "Jul", nisser: "Nisser", familie: "Familie"
+      jul: "Jul", nisser: "Nisser", familie: "Familie", navne: "Navne"
     };
 
     const WORD_BANK = [
-      // Tier 1 (60 words, 0 distractors)
+      // Tier 1 (65 words, 0 distractors)
       { word: "is", emoji: "🍦", tier: 1, category: "familie" },
       { word: "mor", emoji: "👩", tier: 1, category: "familie" },
       { word: "far", emoji: "👨", tier: 1, category: "familie" },
+      { word: "jim", emoji: "👨", tier: 1, category: "navne", spokenText: "Jim" },
       { word: "jul", emoji: "🎄🎁", tier: 1, category: "jul" },
       { word: "mål", emoji: "🥅", tier: 1, category: "fodbold" },
       { word: "bil", emoji: "🚗", tier: 1, category: "lego" },
       { word: "bog", emoji: "📖", tier: 1, category: "skole" },
+      { word: "anna", emoji: "👩", tier: 1, category: "navne", spokenText: "Anna" },
       { word: "sne", emoji: "❄️", tier: 1, category: "jul" },
       { word: "kat", emoji: "🐱", tier: 1, category: "familie" },
       { word: "sol", emoji: "☀️", tier: 1, category: "skole" },
+      { word: "theo", emoji: "👨", tier: 1, category: "navne", spokenText: "Theo" },
       { word: "tog", emoji: "🚂", tier: 1, category: "lego" },
       { word: "hus", emoji: "🏠", tier: 1, category: "familie" },
       { word: "sko", emoji: "👟", tier: 1, category: "fodbold" },
+      { word: "anja", emoji: "👩", tier: 1, category: "navne", spokenText: "Anja" },
       { word: "lys", emoji: "🕯️", tier: 1, category: "jul" },
       { word: "ræv", emoji: "🦊", tier: 1, category: "nisser" },
       { word: "fly", emoji: "✈️", tier: 1, category: "lego" },
+      { word: "iben", emoji: "👩", tier: 1, category: "navne", spokenText: "Iben" },
       { word: "ur", emoji: "🕐", tier: 1, category: "skole" },
       { word: "ko", emoji: "🐄", tier: 1, category: "familie" },
       { word: "bi", emoji: "🐝", tier: 1, category: "skole" },
@@ -866,15 +871,18 @@
       { word: "seng", emoji: "🛏️", tier: 1, category: "familie" },
       { word: "grøn", emoji: "🟢", tier: 1, category: "skole" },
 
-      // Tier 2 (60 words, 1–2 distractors)
+      // Tier 2 (63 words, 1–2 distractors)
       { word: "lego", emoji: "🧱", tier: 2, category: "lego" },
       { word: "bold", emoji: "⚽️", tier: 2, category: "fodbold" },
+      { word: "claus", emoji: "👨", tier: 2, category: "navne", spokenText: "Claus" },
       { word: "gave", emoji: "🎁", tier: 2, category: "jul" },
       { word: "bror", emoji: "👦", tier: 2, category: "familie" },
       { word: "kort", emoji: "🃏", tier: 2, category: "braetspil" },
+      { word: "ejner", emoji: "👨", tier: 2, category: "navne", spokenText: "Ejner" },
       { word: "kurv", emoji: "🧺", tier: 2, category: "basketball" },
       { word: "gran", emoji: "🌲", tier: 2, category: "jul" },
       { word: "grød", emoji: "🥣", tier: 2, category: "nisser" },
+      { word: "georg", emoji: "👨", tier: 2, category: "navne", spokenText: "Georg" },
       { word: "brik", emoji: "♟️", tier: 2, category: "braetspil" },
       { word: "slot", emoji: "🏰", tier: 2, category: "lego" },
       { word: "kage", emoji: "🎂", tier: 2, category: "familie" },
@@ -928,16 +936,20 @@
       { word: "tiger", emoji: "🐯", tier: 2, category: "lego" },
       { word: "panda", emoji: "🐼", tier: 2, category: "lego" },
 
-      // Tier 3 (60 words, 2–3 distractors)
+      // Tier 3 (64 words, 2–3 distractors)
+      { word: "elliot", emoji: "👨", tier: 3, category: "navne", spokenText: "Elliot" },
       { word: "søster", emoji: "👧", tier: 3, category: "familie" },
       { word: "blyant", emoji: "✏️", tier: 3, category: "skole" },
       { word: "drible", emoji: "⛹️", tier: 3, category: "basketball" },
+      { word: "thomas", emoji: "👨", tier: 3, category: "navne", spokenText: "Thomas" },
       { word: "støvle", emoji: "🥾", tier: 3, category: "fodbold" },
       { word: "nisser", emoji: "🧑‍🎄🧑‍🎄", tier: 3, category: "nisser" },
       { word: "skjold", emoji: "🛡️", tier: 3, category: "lego" },
+      { word: "rasmus", emoji: "👨", tier: 3, category: "navne", spokenText: "Rasmus" },
       { word: "ballon", emoji: "🎈", tier: 3, category: "stikbold" },
       { word: "cirkus", emoji: "🎪", tier: 3, category: "braetspil" },
       { word: "sløjfe", emoji: "🎀", tier: 3, category: "jul" },
+      { word: "walther", emoji: "👨", tier: 3, category: "navne", spokenText: "Walther" },
       { word: "mormor", emoji: "👵", tier: 3, category: "familie" },
       { word: "planet", emoji: "🪐", tier: 3, category: "lego" },
       { word: "pensel", emoji: "🖌️", tier: 3, category: "skole" },
