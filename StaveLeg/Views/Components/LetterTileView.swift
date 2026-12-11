@@ -56,7 +56,7 @@ struct LetterTileView: View {
                 Button(action: onTap) {
                     ZStack {
                         Text(tile.displayText)
-                            .font(.system(size: min(32, tileHeight * 0.52), weight: .heavy, design: .rounded))
+                            .font(.system(size: min(46, tileHeight * 0.52), weight: .heavy, design: .rounded))
                             .foregroundStyle(AppTheme.inkPrimary)
 
                         if isHinted {

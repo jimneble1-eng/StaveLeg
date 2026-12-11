@@ -4,9 +4,14 @@ import SwiftUI
 struct HomeView: View {
     let viewModel: GameViewModel
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var showParentOverview = false
     @State private var playButtonPulse = false
     @State private var floatPhase = false
+
+    private var isRegularWidth: Bool {
+        horizontalSizeClass == .regular
+    }
 
     private let showcaseBlocks: [(String, Color)] = [
         ("A", Color(red: 0.99, green: 0.45, blue: 0.46)),
@@ -22,8 +27,8 @@ struct HomeView: View {
 
             VStack(spacing: 0) {
                 topBar
-                    .padding(.horizontal, 20)
-                    .padding(.top, 12)
+                    .padding(.horizontal, isRegularWidth ? 32 : 20)
+                    .padding(.top, isRegularWidth ? 18 : 12)
 
                 Spacer(minLength: 16)
 
@@ -32,12 +37,13 @@ struct HomeView: View {
                 Spacer(minLength: 20)
 
                 tierStarsRow
-                    .padding(.bottom, 28)
+                    .padding(.bottom, isRegularWidth ? 34 : 28)
 
                 bigPlayButton
 
                 Spacer(minLength: 32)
             }
+            .frame(maxWidth: isRegularWidth ? 820 : .infinity)
         }
         .sheet(isPresented: $showParentOverview) {
             ParentOverviewSheet(viewModel: viewModel)
@@ -116,15 +122,15 @@ struct HomeView: View {
             }
 
             // Colorful chunky Danish letter blocks (A, Æ, Ø, Å)
-            HStack(spacing: 12) {
+            HStack(spacing: isRegularWidth ? 18 : 12) {
                 ForEach(Array(showcaseBlocks.enumerated()), id: \.offset) { index, item in
                     let tilt: Double = index.isMultiple(of: 2) ? -4.5 : 4.5
                     Text(item.0)
-                        .font(.system(size: 36, weight: .black, design: .rounded))
+                        .font(.system(size: isRegularWidth ? 48 : 36, weight: .black, design: .rounded))
                         .foregroundStyle(.white)
-                        .frame(width: 66, height: 70)
+                        .frame(width: isRegularWidth ? 90 : 66, height: isRegularWidth ? 96 : 70)
                         .background(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            RoundedRectangle(cornerRadius: isRegularWidth ? 26 : 20, style: .continuous)
                                 .fill(item.1)
                                 .shadow(color: item.1.opacity(0.35), radius: 8, y: 5)
                         )
@@ -173,14 +179,15 @@ struct HomeView: View {
     }
 
     private var bigPlayButton: some View {
-        Button {
+        let size: CGFloat = isRegularWidth ? 168 : 136
+        return Button {
             viewModel.startSession()
         } label: {
             Image(systemName: "play.fill")
-                .font(.system(size: 56, weight: .black))
+                .font(.system(size: isRegularWidth ? 68 : 56, weight: .black))
                 .foregroundStyle(.white)
                 .offset(x: 4) // Optical centering for the play triangle
-                .frame(width: 136, height: 136)
+                .frame(width: size, height: size)
         }
         .buttonStyle(
             ChunkyCircleButtonStyle(

@@ -1,13 +1,16 @@
 import SwiftUI
 import UIKit
 
-/// Locks the native iPhone experience cleanly to portrait orientation at runtime as well as in Info settings.
+/// Locks iPhone to portrait while allowing iPad to rotate smoothly between portrait and landscape.
 final class PortraitAppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,
         supportedInterfaceOrientationsFor window: UIWindow?
     ) -> UIInterfaceOrientationMask {
-        .portrait
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            return .all
+        }
+        return .portrait
     }
 }
 

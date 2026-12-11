@@ -385,7 +385,7 @@
     }
 
     /* Compact height (iPhone SE) tweaks */
-    @media (max-height: 700px) {
+    @media (max-height: 700px) and (max-width: 679px) {
       #gameScreen { gap: 10px; padding-bottom: 10px; }
       .prompt-card { padding: 12px 14px; }
       #emojiCardBtn { min-height: 92px; min-width: 112px; }
@@ -394,6 +394,110 @@
       #hintBtn { width: 56px; height: 56px; }
       #nextWordBtn { height: 56px; }
       .tile-tray { gap: 8px; }
+    }
+
+    /* iPad Portrait & Tablet optimization */
+    @media (min-width: 680px) {
+      .app-shell {
+        max-width: 780px;
+        padding-top: max(16px, env(safe-area-inset-top));
+        padding-bottom: max(22px, env(safe-area-inset-bottom));
+        padding-left: max(24px, env(safe-area-inset-left));
+        padding-right: max(24px, env(safe-area-inset-right));
+      }
+      #homeScreen { padding: 16px 24px 36px; }
+      .stars-pill { padding: 10px 18px; font-size: 22px; }
+      .icon-circle-btn { width: 56px; height: 56px; }
+      .icon-circle-btn svg { width: 25px; height: 25px; }
+      .home-center { gap: 28px; }
+      .emoji-trio { gap: 34px; }
+      .home-emoji-side { font-size: 74px !important; }
+      .home-emoji-main { font-size: 90px !important; }
+      .blocks-row { gap: 18px; }
+      .toy-block { width: 92px; height: 98px; border-radius: 26px; font-size: 50px; }
+      .tier-ladder { gap: 18px; padding: 14px 26px; }
+      #playBtn { width: 172px; height: 172px; }
+      #playBtn svg { width: 74px; height: 74px; }
+
+      #gameScreen { padding: 12px 20px 24px; gap: 22px; }
+      .game-top { gap: 16px; }
+      .progress-bar { gap: 10px; }
+      .progress-cap { height: 22px; }
+      .tier-badge { height: 40px; padding: 0 14px; }
+      .prompt-card {
+        border-radius: 38px;
+        padding: 26px 36px;
+        gap: 36px;
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      #emojiCardBtn { min-width: 176px; min-height: 146px; }
+      #speakerBtn { width: 96px; height: 96px; }
+      #speakerBtn svg { width: 44px; height: 44px; }
+      .praise-badge { font-size: 24px; padding: 9px 24px; top: -8px; }
+      .slots-row { min-height: 92px; }
+      .middle-action { min-height: 84px; }
+      #hintBtn { width: 78px; height: 78px; }
+      #hintBtn svg { width: 38px; height: 38px; }
+      #nextWordBtn { height: 78px; padding: 0 42px; }
+      #nextWordBtn svg { width: 40px; height: 40px; }
+      .tile-tray { gap: 14px; padding-bottom: 12px; }
+
+      .complete-stars span:first-child,
+      .complete-stars span:last-child { font-size: 56px !important; }
+      .complete-stars span:nth-child(2) { font-size: 78px !important; }
+      .complete-trophy { font-size: 146px !important; }
+      .complete-title { font-size: 54px; }
+      .complete-tier-badge { font-size: 24px; padding: 12px 26px; }
+      .complete-actions { gap: 36px; }
+      #completeHomeBtn { width: 100px; height: 100px; }
+      #completeHomeBtn svg { width: 40px; height: 40px; }
+      #playAgainBtn { width: 138px; height: 138px; }
+      #playAgainBtn svg { width: 58px; height: 58px; }
+
+      /* Native-style centered modal sheet on iPad */
+      #parentSheetBackdrop {
+        align-items: center;
+        padding: 28px;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+      .parent-sheet {
+        max-width: 600px;
+        height: auto;
+        max-height: 82dvh;
+        border-radius: 28px;
+        padding-bottom: 0;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      }
+      .parent-header { padding: 16px 22px; font-size: 19px; }
+      .parent-body { padding: 20px; font-size: 15px; }
+    }
+
+    /* iPad Landscape optimization (fits comfortably even on 1024x768) */
+    @media (min-width: 900px) and (orientation: landscape) {
+      .app-shell { max-width: 980px; }
+    }
+    @media (min-width: 900px) and (orientation: landscape) and (max-height: 880px) {
+      #homeScreen { padding: 10px 24px 18px; }
+      .home-center { gap: 16px; }
+      .home-emoji-side { font-size: 62px !important; }
+      .home-emoji-main { font-size: 76px !important; }
+      .toy-block { width: 80px; height: 84px; border-radius: 22px; font-size: 44px; }
+      #playBtn { width: 144px; height: 144px; }
+      #playBtn svg { width: 62px; height: 62px; }
+
+      #gameScreen { padding: 8px 20px 14px; gap: 14px; }
+      .prompt-card { padding: 16px 32px; max-width: 560px; }
+      #emojiCardBtn { min-width: 140px; min-height: 108px; }
+      #speakerBtn { width: 84px; height: 84px; }
+      #speakerBtn svg { width: 38px; height: 38px; }
+      .slots-row { min-height: 76px; }
+      .middle-action { min-height: 68px; }
+      #hintBtn { width: 68px; height: 68px; }
+      #hintBtn svg { width: 32px; height: 32px; }
+      #nextWordBtn { height: 68px; }
+      .tile-tray { gap: 10px; padding-bottom: 6px; }
     }
 
     /* Complete screen */
@@ -667,9 +771,9 @@
 
       <div class="home-center">
         <div class="emoji-trio" aria-hidden="true">
-          <span class="float-a" style="font-size:48px;display:inline-block;transform:rotate(-8deg);">🧱</span>
-          <span class="float-b" style="font-size:58px;display:inline-block;">⚽️</span>
-          <span class="float-c" style="font-size:48px;display:inline-block;transform:rotate(8deg);">🎄</span>
+          <span class="float-a home-emoji-side" style="font-size:48px;display:inline-block;transform:rotate(-8deg);">🧱</span>
+          <span class="float-b home-emoji-main" style="font-size:58px;display:inline-block;">⚽️</span>
+          <span class="float-c home-emoji-side" style="font-size:48px;display:inline-block;transform:rotate(8deg);">🎄</span>
         </div>
 
         <div class="blocks-row" aria-hidden="true">
@@ -747,7 +851,7 @@
           <span style="font-size:56px;transform:translateY(-14px);">⭐</span>
           <span style="font-size:40px;">⭐</span>
         </div>
-        <div style="font-size:108px;line-height:1;">🏆</div>
+        <div class="complete-trophy" style="font-size:108px;line-height:1;">🏆</div>
         <h1 class="complete-title">Hurra!</h1>
         <div id="completeTierBadge" class="complete-tier-badge hidden"></div>
       </div>
@@ -1320,12 +1424,24 @@
       return out;
     }
 
-    function balancedRows(tiles) {
+    function balancedRows(tiles, isTablet = false) {
       const n = tiles.length;
+      if (isTablet) {
+        if (n <= 6) return [tiles];
+        const tabletMap = {
+          7: [4, 3], 8: [4, 4], 9: [5, 4], 10: [5, 5],
+          11: [6, 5], 12: [6, 6], 13: [7, 6], 14: [7, 7]
+        };
+        const sizes = tabletMap[n] || [7, n - 7];
+        const rows = [];
+        let cursor = 0;
+        for (const s of sizes) { rows.push(tiles.slice(cursor, cursor + s)); cursor += s; }
+        return rows;
+      }
       if (n <= 4) return [tiles];
       const map = {
         5: [3, 2], 6: [3, 3], 7: [4, 3], 8: [4, 4],
-        9: [5, 4], 10: [5, 5], 11: [4, 4, 3], 12: [4, 4, 4], 13: [5, 4, 4]
+        9: [5, 4], 10: [5, 5], 11: [4, 4, 3], 12: [4, 4, 4], 13: [5, 4, 4], 14: [5, 5, 4]
       };
       const sizes = map[n] || [5, 5, n - 10];
       const rows = [];
@@ -1811,8 +1927,22 @@
     // =========================================================================
     // Rendering
     // =========================================================================
-    function usableWidth() {
-      return Math.max(280, Math.min(440, window.innerWidth) - 32);
+    function layoutProfile() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isTablet = w >= 680;
+      const isTabletLandscape = w >= 900 && w > h;
+      const isTightLandscape = isTabletLandscape && h <= 880;
+      const isCompact = !isTablet && h < 700;
+      let availW;
+      if (isTabletLandscape) {
+        availW = Math.min(920, w - 64);
+      } else if (isTablet) {
+        availW = Math.min(720, w - 64);
+      } else {
+        availW = Math.max(280, Math.min(440, w) - 32);
+      }
+      return { isTablet, isTabletLandscape, isTightLandscape, isCompact, availW };
     }
 
     function render() {
@@ -1825,6 +1955,7 @@
     }
 
     function renderHome() {
+      const { isTablet } = layoutProfile();
       const badge = document.getElementById("homeStarsBadge");
       const total = state.progress.totalWordsCompleted;
       badge.classList.toggle("hidden", total <= 0);
@@ -1836,17 +1967,19 @@
         const reached = t <= state.progress.currentTier;
         const current = t === state.progress.currentTier;
         const dot = document.createElement("div");
-        dot.style.width = current ? "42px" : "32px";
-        dot.style.height = current ? "42px" : "32px";
+        const size = isTablet ? (current ? 54 : 40) : (current ? 42 : 32);
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
         dot.style.borderRadius = "50%";
         dot.style.display = "flex";
         dot.style.alignItems = "center";
         dot.style.justifyContent = "center";
         dot.style.background = reached ? TIER_META[t].color : "rgba(196,214,234,0.5)";
         dot.style.boxShadow = current ? `0 4px 12px ${TIER_META[t].color}66` : "none";
+        const starSz = isTablet ? (current ? 25 : 18) : (current ? 19 : 14);
         dot.innerHTML = reached
-          ? `<span style="font-size:${current ? 19 : 14}px;line-height:1;color:#fff;">★</span>`
-          : `<span style="font-size:14px;line-height:1;color:#8EA0B8;">☆</span>`;
+          ? `<span style="font-size:${starSz}px;line-height:1;color:#fff;">★</span>`
+          : `<span style="font-size:${isTablet ? 18 : 14}px;line-height:1;color:#8EA0B8;">☆</span>`;
         ladder.appendChild(dot);
       }
     }
@@ -1854,8 +1987,7 @@
     function renderGame(justFilledSlot = -1) {
       const r = currentRound();
       if (!r) return;
-      const availW = usableWidth();
-      const isCompact = window.innerHeight < 700;
+      const { isTablet, isTightLandscape, isCompact, availW } = layoutProfile();
 
       // 1. Progress bar
       const bar = document.getElementById("progressBar");
@@ -1865,14 +1997,15 @@
         const current = idx === state.currentIndex && !completed;
         const cap = document.createElement("div");
         cap.className = "progress-cap";
+        const iconPx = isTablet ? 15 : 12;
         if (completed) {
           cap.style.background = "#FCBF26";
-          cap.innerHTML = `<span style="font-size:12px;color:#fff;line-height:1;">★</span>`;
+          cap.innerHTML = `<span style="font-size:${iconPx}px;color:#fff;line-height:1;">★</span>`;
         } else if (current) {
           const isWarm = round.kind === "warmUp";
           cap.style.background = isWarm ? "rgba(252,143,92,0.25)" : "rgba(51,153,245,0.24)";
           cap.style.border = `2px solid ${isWarm ? "#FC8F5C" : "#3399F5"}`;
-          if (isWarm) cap.innerHTML = `<span style="font-size:12px;line-height:1;">☀️</span>`;
+          if (isWarm) cap.innerHTML = `<span style="font-size:${iconPx}px;line-height:1;">☀️</span>`;
         } else {
           cap.style.background = "rgba(196,214,234,0.45)";
         }
@@ -1882,8 +2015,9 @@
       // 2. Tier badge
       const tierBadge = document.getElementById("gameTierBadge");
       tierBadge.style.background = TIER_META[r.word.tier].color;
+      const badgeStarPx = isTablet ? 15 : 12;
       tierBadge.innerHTML = "★".repeat(r.word.tier)
-        .split("").map(() => `<span style="font-size:12px;line-height:1;">★</span>`).join("");
+        .split("").map(() => `<span style="font-size:${badgeStarPx}px;line-height:1;">★</span>`).join("");
 
       // 3. Prompt Card & Emoji
       const emojiEl = document.getElementById("wordEmoji");
@@ -1891,7 +2025,7 @@
         ? [...new Intl.Segmenter("da", { granularity: "grapheme" }).segment(r.word.emoji)].length
         : 1;
       emojiEl.textContent = r.word.emoji;
-      const baseEmoji = isCompact ? 76 : 92;
+      const baseEmoji = isTablet ? (isTightLandscape ? 104 : 132) : (isCompact ? 76 : 92);
       emojiEl.style.fontSize = `${graphemeCount > 1 ? Math.round(baseEmoji * 0.74) : baseEmoji}px`;
 
       document.getElementById("promptCard").style.borderColor = state.isCelebrating ? "#3DC275" : "transparent";
@@ -1912,10 +2046,13 @@
       // 4. Letter Slots
       const slotsEl = document.getElementById("letterSlots");
       const count = state.placedLetters.length;
-      const gap = count >= 10 ? 3 : (count >= 8 ? 4 : 7);
-      const slotW = Math.min(56, Math.max(26, Math.floor((availW - gap * (count - 1)) / count)));
-      const slotH = Math.min(66, Math.max(44, Math.round(slotW * 1.18)));
-      const fontSize = Math.min(34, Math.max(19, Math.round(slotW * 0.62)));
+      const gap = isTablet ? (count >= 10 ? 7 : 10) : (count >= 10 ? 3 : (count >= 8 ? 4 : 7));
+      const maxSlotW = isTablet ? (isTightLandscape ? 72 : 82) : 56;
+      const minSlotW = isTablet ? 44 : 26;
+      const slotW = Math.min(maxSlotW, Math.max(minSlotW, Math.floor((availW - gap * (count - 1)) / count)));
+      const maxSlotH = isTablet ? (isTightLandscape ? 82 : 94) : 66;
+      const slotH = Math.min(maxSlotH, Math.max(44, Math.round(slotW * 1.16)));
+      const fontSize = Math.min(isTablet ? 46 : 34, Math.max(19, Math.round(slotW * 0.60)));
       const activeIdx = activeSlotIndex();
 
       slotsEl.style.gap = `${gap}px`;
@@ -1927,12 +2064,12 @@
         slot.className = "slot-box";
         slot.style.width = `${slotW}px`;
         slot.style.height = `${slotH}px`;
-        slot.style.borderRadius = `${Math.max(10, Math.min(16, Math.round(slotW * 0.28)))}px`;
+        slot.style.borderRadius = `${Math.max(10, Math.min(isTablet ? 20 : 16, Math.round(slotW * 0.28)))}px`;
         slot.style.fontSize = `${fontSize}px`;
 
         if (letter !== null) {
           slot.style.background = "#E3FAED";
-          slot.style.border = "2.5px solid #3DC275";
+          slot.style.border = `${isTablet ? 3 : 2.5}px solid #3DC275`;
           slot.style.color = "#1F3352";
           slot.textContent = letter;
           if (idx === justFilledSlot) slot.classList.add("slot-pop");
@@ -1942,13 +2079,13 @@
           }
         } else if (isHinted) {
           slot.style.background = "#FFF5C7";
-          slot.style.border = "2.5px solid #FCC22E";
-          slot.innerHTML = `<span class="slot-cursor" style="position:absolute;bottom:8px;width:${Math.max(12, Math.round(slotW * 0.46))}px;height:4px;border-radius:999px;background:#FCC22E;"></span>`;
+          slot.style.border = `${isTablet ? 3 : 2.5}px solid #FCC22E`;
+          slot.innerHTML = `<span class="slot-cursor" style="position:absolute;bottom:${isTablet ? 11 : 8}px;width:${Math.max(12, Math.round(slotW * 0.46))}px;height:${isTablet ? 5 : 4}px;border-radius:999px;background:#FCC22E;"></span>`;
         } else if (isActive) {
           slot.style.background = "#F0F7FF";
-          slot.style.border = "2.5px solid #389EF5";
-          slot.style.boxShadow = "0 2px 8px rgba(56,158,245,0.22)";
-          slot.innerHTML = `<span class="slot-cursor" style="position:absolute;bottom:8px;width:${Math.max(12, Math.round(slotW * 0.46))}px;height:4px;border-radius:999px;background:#389EF5;"></span>`;
+          slot.style.border = `${isTablet ? 3 : 2.5}px solid #389EF5`;
+          slot.style.boxShadow = "0 2px 10px rgba(56,158,245,0.24)";
+          slot.innerHTML = `<span class="slot-cursor" style="position:absolute;bottom:${isTablet ? 11 : 8}px;width:${Math.max(12, Math.round(slotW * 0.46))}px;height:${isTablet ? 5 : 4}px;border-radius:999px;background:#389EF5;"></span>`;
         } else {
           slot.style.background = "#F0F7FF";
           slot.style.border = "2px solid #C4D9F0";
@@ -1968,13 +2105,19 @@
       // 6. Chunky Letter Tiles Tray
       const tray = document.getElementById("tileTray");
       tray.classList.toggle("tray-listening", state.isListenPause);
-      const rows = balancedRows(state.tiles);
+      const rows = balancedRows(state.tiles, isTablet);
       const maxCols = Math.max(...rows.map(row => row.length), 4);
-      const hGap = maxCols >= 5 ? 8 : 11;
+      const hGap = isTablet ? 14 : (maxCols >= 5 ? 8 : 11);
       const rawW = Math.floor((availW - hGap * (maxCols - 1)) / maxCols);
-      const tileW = Math.min(74, Math.max(54, rawW));
-      const maxH = rows.length >= 3 ? (isCompact ? 54 : 62) : (isCompact ? 62 : 70);
-      const tileH = Math.min(maxH, Math.max(52, Math.round(tileW * 0.96)));
+      const maxTileW = isTablet ? (isTightLandscape ? 92 : 104) : 74;
+      const minTileW = isTablet ? 70 : 54;
+      const tileW = Math.min(maxTileW, Math.max(minTileW, rawW));
+      const maxH = isTablet
+        ? (isTightLandscape ? 82 : 96)
+        : (rows.length >= 3 ? (isCompact ? 54 : 62) : (isCompact ? 62 : 70));
+      const tileH = Math.min(maxH, Math.max(isTablet ? 68 : 52, Math.round(tileW * 0.94)));
+      const tileRadius = isTablet ? 22 : 18;
+      const tileFont = Math.min(isTablet ? 46 : 32, Math.round(tileH * 0.52));
 
       tray.innerHTML = "";
       rows.forEach(row => {
@@ -1987,7 +2130,7 @@
             const ghost = document.createElement("div");
             ghost.style.width = `${tileW}px`;
             ghost.style.height = `${tileH}px`;
-            ghost.style.borderRadius = "18px";
+            ghost.style.borderRadius = `${tileRadius}px`;
             ghost.style.background = "rgba(240,247,255,0.65)";
             ghost.style.border = "1.5px dashed rgba(196,217,240,0.7)";
             ghost.style.marginBottom = "5px";
@@ -1998,12 +2141,12 @@
             btn.className = `chunky-btn letter-tile ${isHinted ? "tile-hinted" : ""}`;
             btn.style.width = `${tileW}px`;
             btn.style.height = `${tileH}px`;
-            btn.style.borderRadius = "18px";
-            btn.style.fontSize = `${Math.min(32, Math.round(tileH * 0.52))}px`;
+            btn.style.borderRadius = `${tileRadius}px`;
+            btn.style.fontSize = `${tileFont}px`;
             btn.style.marginBottom = "5px";
             btn.setAttribute("aria-label", `Bogstavet ${tile.letter}`);
             btn.innerHTML = tile.letter + (isHinted
-              ? `<span style="position:absolute;top:4px;right:6px;font-size:12px;line-height:1;">✨</span>`
+              ? `<span style="position:absolute;top:5px;right:7px;font-size:${isTablet ? 16 : 12}px;line-height:1;">✨</span>`
               : "");
             btn.addEventListener("click", () => tapTile(tile.id, btn));
             rowDiv.appendChild(btn);
@@ -2159,9 +2302,8 @@
       }
     });
 
-    window.addEventListener("resize", () => {
-      if (state.screen === "playing") renderGame();
-    });
+    window.addEventListener("resize", () => render());
+    window.addEventListener("orientationchange", () => setTimeout(() => render(), 80));
 
     render();
   </script>

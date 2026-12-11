@@ -14,11 +14,11 @@ struct LetterSlotView: View {
     @State private var celebrationBounce = false
 
     private var cornerRadius: CGFloat {
-        max(10, min(16, width * 0.28))
+        max(10, min(20, width * 0.28))
     }
 
     private var fontSize: CGFloat {
-        max(20, min(34, width * 0.62))
+        max(20, min(46, width * 0.60))
     }
 
     private var backgroundColor: Color {

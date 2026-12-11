@@ -10,44 +10,52 @@ import SwiftUI
 struct GameView: View {
     let viewModel: GameViewModel
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     var body: some View {
         GeometryReader { geometry in
-            let isCompactHeight = geometry.size.height < 700
-            let horizontalPadding: CGFloat = 16
-            let usableWidth = max(280, geometry.size.width - horizontalPadding * 2)
+            let isTablet = horizontalSizeClass == .regular && geometry.size.width >= 680
+            let isCompactHeight = !isTablet && geometry.size.height < 700
+            let horizontalPadding: CGFloat = isTablet ? 32 : 16
+            let maxContentWidth: CGFloat = isTablet ? min(920, geometry.size.width) : geometry.size.width
+            let usableWidth = max(280, maxContentWidth - horizontalPadding * 2)
 
             ZStack {
                 AppTheme.backgroundGradient
                     .ignoresSafeArea()
 
-                VStack(spacing: isCompactHeight ? 12 : 18) {
+                VStack(spacing: isTablet ? 20 : (isCompactHeight ? 12 : 18)) {
                     topBar
                         .padding(.horizontal, horizontalPadding)
-                        .padding(.top, 8)
+                        .padding(.top, isTablet ? 14 : 8)
 
                     if let word = viewModel.currentWord {
-                        wordPromptCard(word: word, isCompactHeight: isCompactHeight)
+                        wordPromptCard(word: word, isCompactHeight: isCompactHeight, isTablet: isTablet)
+                            .frame(maxWidth: isTablet ? 640 : .infinity)
                             .padding(.horizontal, horizontalPadding)
 
                         letterSlotsRow(
                             letters: viewModel.placedLetters,
-                            availableWidth: usableWidth
+                            availableWidth: usableWidth,
+                            isTablet: isTablet
                         )
                         .padding(.horizontal, horizontalPadding)
 
-                        middleActionBar(isCompactHeight: isCompactHeight)
+                        middleActionBar(isCompactHeight: isCompactHeight, isTablet: isTablet)
 
                         Spacer(minLength: 4)
 
                         letterTileTray(
                             tiles: viewModel.tiles,
                             availableWidth: usableWidth,
-                            isCompactHeight: isCompactHeight
+                            isCompactHeight: isCompactHeight,
+                            isTablet: isTablet
                         )
                         .padding(.horizontal, horizontalPadding)
-                        .padding(.bottom, isCompactHeight ? 14 : 22)
+                        .padding(.bottom, isTablet ? 24 : (isCompactHeight ? 14 : 22))
                     }
                 }
+                .frame(maxWidth: maxContentWidth)
 
                 ConfettiView(trigger: viewModel.celebrationTrigger)
             }
@@ -108,19 +116,19 @@ struct GameView: View {
 
     // MARK: - Emoji + Speaker Prompt Card
 
-    private func wordPromptCard(word: WordItem, isCompactHeight: Bool) -> some View {
+    private func wordPromptCard(word: WordItem, isCompactHeight: Bool, isTablet: Bool) -> some View {
         ZStack(alignment: .top) {
-            HStack(spacing: 16) {
+            HStack(spacing: isTablet ? 32 : 16) {
                 Spacer(minLength: 0)
 
                 // Large visual cue — tapping the picture also repeats the Danish word!
                 Button {
                     viewModel.repeatCurrentWord()
                 } label: {
-                    wordVisualView(word.visual, isCompactHeight: isCompactHeight)
+                    wordVisualView(word.visual, isCompactHeight: isCompactHeight, isTablet: isTablet)
                         .frame(
-                            minWidth: isCompactHeight ? 116 : 138,
-                            minHeight: isCompactHeight ? 104 : 126
+                            minWidth: isTablet ? 168 : (isCompactHeight ? 116 : 138),
+                            minHeight: isTablet ? 136 : (isCompactHeight ? 104 : 126)
                         )
                         .scaleEffect(viewModel.isCelebratingWord ? 1.09 : 1.0)
                         .animation(.spring(response: 0.36, dampingFraction: 0.55), value: viewModel.isCelebratingWord)
@@ -133,12 +141,12 @@ struct GameView: View {
                     viewModel.repeatCurrentWord()
                 } label: {
                     Image(systemName: "speaker.wave.3.fill")
-                        .font(.system(size: isCompactHeight ? 28 : 32, weight: .bold))
+                        .font(.system(size: isTablet ? 40 : (isCompactHeight ? 28 : 32), weight: .bold))
                         .foregroundStyle(.white)
                         .symbolEffect(.variableColor.iterative, isActive: viewModel.speechManager.isSpeaking)
                         .frame(
-                            width: isCompactHeight ? 68 : 76,
-                            height: isCompactHeight ? 68 : 76
+                            width: isTablet ? 92 : (isCompactHeight ? 68 : 76),
+                            height: isTablet ? 92 : (isCompactHeight ? 68 : 76)
                         )
                 }
                 .buttonStyle(
@@ -209,11 +217,11 @@ struct GameView: View {
     }
 
     @ViewBuilder
-    private func wordVisualView(_ visual: WordVisual, isCompactHeight: Bool) -> some View {
+    private func wordVisualView(_ visual: WordVisual, isCompactHeight: Bool, isTablet: Bool) -> some View {
         switch visual {
         case .emoji(let emoji):
             let isMultiEmoji = emoji.count > 1
-            let baseSize: CGFloat = isCompactHeight ? 78 : 96
+            let baseSize: CGFloat = isTablet ? 124 : (isCompactHeight ? 78 : 96)
             let fontSize: CGFloat = isMultiEmoji ? baseSize * 0.72 : baseSize
             Text(emoji)
                 .font(.system(size: fontSize))
@@ -222,20 +230,22 @@ struct GameView: View {
 
         case .sfSymbol(let name, let tint):
             Image(systemName: name)
-                .font(.system(size: isCompactHeight ? 66 : 82, weight: .bold))
+                .font(.system(size: isTablet ? 98 : (isCompactHeight ? 66 : 82), weight: .bold))
                 .foregroundStyle(tint)
         }
     }
 
     // MARK: - Blank Letter Slots
 
-    private func letterSlotsRow(letters: [Character?], availableWidth: CGFloat) -> some View {
+    private func letterSlotsRow(letters: [Character?], availableWidth: CGFloat, isTablet: Bool) -> some View {
         let count = max(1, letters.count)
-        let spacing: CGFloat = count >= 10 ? 3 : (count >= 8 ? 4 : 7)
+        let spacing: CGFloat = isTablet
+            ? (count >= 10 ? 7 : 10)
+            : (count >= 10 ? 3 : (count >= 8 ? 4 : 7))
         let totalSpacing = spacing * CGFloat(max(0, count - 1))
         let computedWidth = floor((availableWidth - totalSpacing) / CGFloat(count))
-        let slotWidth = min(56, max(26, computedWidth))
-        let slotHeight = min(66, max(44, slotWidth * 1.18))
+        let slotWidth = min(isTablet ? 78 : 56, max(isTablet ? 44 : 26, computedWidth))
+        let slotHeight = min(isTablet ? 90 : 66, max(44, slotWidth * 1.16))
 
         return HStack(spacing: spacing) {
             ForEach(Array(letters.enumerated()), id: \.offset) { index, letter in
@@ -256,8 +266,8 @@ struct GameView: View {
 
     // MARK: - Hint / Next Action Strip
 
-    private func middleActionBar(isCompactHeight: Bool) -> some View {
-        let buttonSize: CGFloat = isCompactHeight ? 58 : 64
+    private func middleActionBar(isCompactHeight: Bool, isTablet: Bool) -> some View {
+        let buttonSize: CGFloat = isTablet ? 76 : (isCompactHeight ? 58 : 64)
 
         return ZStack {
             if viewModel.isCelebratingWord {
@@ -326,21 +336,22 @@ struct GameView: View {
     private func letterTileTray(
         tiles: [LetterTile],
         availableWidth: CGFloat,
-        isCompactHeight: Bool
+        isCompactHeight: Bool,
+        isTablet: Bool
     ) -> some View {
-        let rows = Self.balancedRows(for: tiles)
+        let rows = Self.balancedRows(for: tiles, isTablet: isTablet)
         let maxCols = rows.map(\.count).max() ?? 4
-        let horizontalSpacing: CGFloat = maxCols >= 5 ? 8 : 11
-        let verticalSpacing: CGFloat = isCompactHeight ? 8 : 11
+        let horizontalSpacing: CGFloat = isTablet ? 14 : (maxCols >= 5 ? 8 : 11)
+        let verticalSpacing: CGFloat = isTablet ? 14 : (isCompactHeight ? 8 : 11)
 
         let rawTileWidth = floor(
             (availableWidth - horizontalSpacing * CGFloat(max(0, maxCols - 1))) / CGFloat(max(1, maxCols))
         )
-        let tileWidth = min(74, max(54, rawTileWidth))
-        let maxHeightForRowCount: CGFloat = rows.count >= 3
-            ? (isCompactHeight ? 54 : 62)
-            : (isCompactHeight ? 62 : 70)
-        let tileHeight = min(maxHeightForRowCount, max(52, tileWidth * 0.96))
+        let tileWidth = min(isTablet ? 98 : 74, max(isTablet ? 70 : 54, rawTileWidth))
+        let maxHeightForRowCount: CGFloat = isTablet
+            ? 92
+            : (rows.count >= 3 ? (isCompactHeight ? 54 : 62) : (isCompactHeight ? 62 : 70))
+        let tileHeight = min(maxHeightForRowCount, max(isTablet ? 68 : 52, tileWidth * 0.94))
 
         return VStack(spacing: verticalSpacing) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -366,42 +377,56 @@ struct GameView: View {
     }
 
     /// Splits letter tiles into visually symmetric centered rows so every word looks neat and chunky.
-    private static func balancedRows(for tiles: [LetterTile]) -> [[LetterTile]] {
+    private static func balancedRows(for tiles: [LetterTile], isTablet: Bool = false) -> [[LetterTile]] {
         let count = tiles.count
         guard count > 0 else { return [] }
 
         let rowSizes: [Int]
-        switch count {
-        case 1...4:
-            rowSizes = [count]
-        case 5:
-            rowSizes = [3, 2]
-        case 6:
-            rowSizes = [3, 3]
-        case 7:
-            rowSizes = [4, 3]
-        case 8:
-            rowSizes = [4, 4]
-        case 9:
-            rowSizes = [5, 4]
-        case 10:
-            rowSizes = [5, 5]
-        case 11:
-            rowSizes = [4, 4, 3]
-        case 12:
-            rowSizes = [4, 4, 4]
-        case 13:
-            rowSizes = [5, 4, 4]
-        default:
-            let perRow = 5
-            var sizes: [Int] = []
-            var remaining = count
-            while remaining > 0 {
-                let take = min(perRow, remaining)
-                sizes.append(take)
-                remaining -= take
+        if isTablet {
+            switch count {
+            case 1...6: rowSizes = [count]
+            case 7: rowSizes = [4, 3]
+            case 8: rowSizes = [4, 4]
+            case 9: rowSizes = [5, 4]
+            case 10: rowSizes = [5, 5]
+            case 11: rowSizes = [6, 5]
+            case 12: rowSizes = [6, 6]
+            case 13: rowSizes = [7, 6]
+            default: rowSizes = [7, count - 7]
             }
-            rowSizes = sizes
+        } else {
+            switch count {
+            case 1...4:
+                rowSizes = [count]
+            case 5:
+                rowSizes = [3, 2]
+            case 6:
+                rowSizes = [3, 3]
+            case 7:
+                rowSizes = [4, 3]
+            case 8:
+                rowSizes = [4, 4]
+            case 9:
+                rowSizes = [5, 4]
+            case 10:
+                rowSizes = [5, 5]
+            case 11:
+                rowSizes = [4, 4, 3]
+            case 12:
+                rowSizes = [4, 4, 4]
+            case 13:
+                rowSizes = [5, 4, 4]
+            default:
+                let perRow = 5
+                var sizes: [Int] = []
+                var remaining = count
+                while remaining > 0 {
+                    let take = min(perRow, remaining)
+                    sizes.append(take)
+                    remaining -= take
+                }
+                rowSizes = sizes
+            }
         }
 
         var result: [[LetterTile]] = []
