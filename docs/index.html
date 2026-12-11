@@ -123,6 +123,72 @@
       50% { transform: scale(1.11); }
     }
 
+    .btn-hint-used {
+      background: #CBD5E1;
+      color: #64748B;
+      box-shadow: 0 3px 0 #94A3B8;
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    /* Duration toggle & Leaderboard tabs */
+    .segmented-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 5px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(31, 51, 82, 0.08);
+      border: 1.5px solid #DCEAF7;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: #5A6D88;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .seg-btn.active {
+      background: #3399F5;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(51, 153, 245, 0.30);
+    }
+    .lb-tabs {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #E7F0FA;
+      padding: 4px;
+      border-radius: 16px;
+      gap: 4px;
+    }
+    .lb-tab {
+      border: 0;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 9px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .lb-tab.active {
+      background: #fff;
+      color: #1F3352;
+      box-shadow: 0 2px 8px rgba(31, 51, 82, 0.10);
+    }
+
     .btn-gold {
       background: #FCC22E;
       color: #fff;
@@ -1016,6 +1082,8 @@
       .profile-best { font-size: 13px; padding: 3px 10px; }
       .mini-leaderboard { border-radius: 28px; padding: 16px 20px; }
       .mode-pill { font-size: 16px; padding: 8px 18px; }
+      .seg-btn { font-size: 17px; padding: 10px 24px; }
+      .lb-tab { font-size: 16px; padding: 11px 14px; }
       #playBtn { width: 158px; height: 158px; }
       #playBtn svg { width: 68px; height: 68px; }
 
@@ -1201,13 +1269,13 @@
       <!-- Compact High Score Preview (Top 3) -->
       <div id="homeMiniLeaderboard" class="mini-leaderboard hidden" role="button" tabindex="0"></div>
 
-      <!-- Big Play Button -->
+      <!-- Big Play Button + 5 / 10 min selector -->
       <div class="home-play-wrap">
-        <div class="mode-pill">
-          <span>⏱</span>
-          <span>10 minutter · Nå højeste niveau!</span>
+        <div class="segmented-pill" role="tablist" aria-label="Vælg spilletid">
+          <button id="dur5Btn" type="button" class="seg-btn" role="tab">⏱ 5 min</button>
+          <button id="dur10Btn" type="button" class="seg-btn active" role="tab">⏱ 10 min</button>
         </div>
-        <button id="playBtn" class="chunky-btn btn-play play-pulse" aria-label="Start 10 minutters spil">
+        <button id="playBtn" class="chunky-btn btn-play play-pulse" aria-label="Start spil">
           <svg width="56" height="56" viewBox="0 0 24 24" fill="currentColor" style="margin-left:6px;">
             <path d="M6 4.75a1.5 1.5 0 0 1 2.28-1.28l11.5 7.25a1.5 1.5 0 0 1 0 2.56l-11.5 7.25A1.5 1.5 0 0 1 6 19.25V4.75z"/>
           </svg>
@@ -1331,8 +1399,12 @@
 
       <div class="lb-card">
         <div class="section-heading">
-          <span>🏆 High Score</span>
+          <span id="completeLbHeading">🏆 High Score · 10 min</span>
           <span style="font-size:12px;color:#64748B;">Højeste niveau & point</span>
+        </div>
+        <div class="lb-tabs" role="tablist" aria-label="Vælg High Score liste">
+          <button id="compTab5" type="button" class="lb-tab">⏱ 5 minutter</button>
+          <button id="compTab10" type="button" class="lb-tab active">⏱ 10 minutter</button>
         </div>
         <div id="completeLeaderboardList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
@@ -1434,8 +1506,9 @@
     // =========================================================================
     // Game Constants & WordBank (exact 252-word icon-validated mirror of WordBank.swift)
     // =========================================================================
-    const RUN_DURATION_MS = 10 * 60 * 1000; // 10 minutes
+    const DURATION_OPTIONS = [5, 10];       // Choose 5 or 10 minute challenge
     const WORDS_PER_LEVEL = 4;              // 4 completed words to climb to next level
+    const MAX_HINTS_PER_WORD = 1;           // Hint button can only be used ONCE per word
     const MAX_CONSECUTIVE_WRONG = 3;        // 3 wrong taps in a row -> switch word, 0 points
     const MAX_TOTAL_WRONG_WORD = 5;         // 5 total wrong taps on same word -> switch word, 0 points
     const LEVEL_UP_BONUS = 25;
@@ -1791,13 +1864,30 @@
     // =========================================================================
     const PROFILES_KEY = "dk.staveleg.profiles.v1";
     const SELECTED_PROFILE_KEY = "dk.staveleg.selectedProfile.v1";
+    const SELECTED_DURATION_KEY = "dk.staveleg.selectedDuration.v1";
     const HIGHSCORES_KEY = "dk.staveleg.highscores.v1";
+
+    function loadSelectedDuration() {
+      try {
+        const v = Number(localStorage.getItem(SELECTED_DURATION_KEY));
+        return DURATION_OPTIONS.includes(v) ? v : 10;
+      } catch (_) { return 10; }
+    }
+    function saveSelectedDuration(min) {
+      try { localStorage.setItem(SELECTED_DURATION_KEY, String(min)); } catch (_) {}
+    }
 
     const ProfileStore = {
       loadAll() {
         try {
           const raw = localStorage.getItem(PROFILES_KEY);
-          return raw ? JSON.parse(raw) : [];
+          const list = raw ? JSON.parse(raw) : [];
+          // Migrate legacy single bestLevel/bestScore into separate best5 & best10 records
+          return list.map(p => ({
+            ...p,
+            best5: p.best5 || { level: 0, score: 0 },
+            best10: p.best10 || { level: p.bestLevel || 0, score: p.bestScore || 0 }
+          }));
         } catch (_) { return []; }
       },
       saveAll(list) {
@@ -1821,6 +1911,8 @@
           fallbackEmoji: fallbackEmoji || "🦁",
           bestLevel: 0,
           bestScore: 0,
+          best5: { level: 0, score: 0 },
+          best10: { level: 0, score: 0 },
           gamesPlayed: 0,
           createdAt: Date.now()
         };
@@ -1829,13 +1921,18 @@
         this.setSelectedId(profile.id);
         return profile;
       },
-      updateStats(profileId, level, score) {
+      updateStats(profileId, durationMin, level, score) {
         const list = this.loadAll();
         const p = list.find(x => x.id === profileId);
         if (!p) return false;
-        const isNewBest = level > p.bestLevel || (level === p.bestLevel && score > p.bestScore);
-        if (level > p.bestLevel) p.bestLevel = level;
-        if (score > p.bestScore) p.bestScore = score;
+        const key = durationMin === 5 ? "best5" : "best10";
+        const prev = p[key] || { level: 0, score: 0 };
+        const isNewBest = level > prev.level || (level === prev.level && score > prev.score);
+        if (isNewBest) {
+          p[key] = { level, score };
+        }
+        if (level > (p.bestLevel || 0)) p.bestLevel = level;
+        if (score > (p.bestScore || 0)) p.bestScore = score;
         p.gamesPlayed = (p.gamesPlayed || 0) + 1;
         this.saveAll(list);
         return isNewBest;
@@ -1850,12 +1947,16 @@
     };
 
     const HighScoreStore = {
-      load() {
+      loadAll() {
         try {
           const raw = localStorage.getItem(HIGHSCORES_KEY);
           const arr = raw ? JSON.parse(raw) : [];
-          return this.sortEntries(arr);
+          // Legacy runs without durationMin were 10-minute games
+          return arr.map(e => ({ ...e, durationMin: e.durationMin === 5 ? 5 : 10 }));
         } catch (_) { return []; }
+      },
+      load(durationMin = 10) {
+        return this.sortEntries(this.loadAll().filter(e => e.durationMin === durationMin));
       },
       sortEntries(arr) {
         return [...arr].sort((a, b) => {
@@ -1865,14 +1966,21 @@
         });
       },
       record(entry) {
-        const list = this.load();
-        list.push(entry);
-        const sorted = this.sortEntries(list).slice(0, 25);
-        try { localStorage.setItem(HIGHSCORES_KEY, JSON.stringify(sorted)); } catch (_) {}
-        return sorted;
+        const all = this.loadAll();
+        all.push(entry);
+        const top5 = this.sortEntries(all.filter(e => e.durationMin === 5)).slice(0, 25);
+        const top10 = this.sortEntries(all.filter(e => e.durationMin === 10)).slice(0, 25);
+        const combined = [...top5, ...top10];
+        try { localStorage.setItem(HIGHSCORES_KEY, JSON.stringify(combined)); } catch (_) {}
+        return entry.durationMin === 5 ? top5 : top10;
       },
-      clear() {
-        try { localStorage.removeItem(HIGHSCORES_KEY); } catch (_) {}
+      clear(durationMin = null) {
+        if (durationMin === null) {
+          try { localStorage.removeItem(HIGHSCORES_KEY); } catch (_) {}
+          return;
+        }
+        const remaining = this.loadAll().filter(e => e.durationMin !== durationMin);
+        try { localStorage.setItem(HIGHSCORES_KEY, JSON.stringify(remaining)); } catch (_) {}
       }
     };
 
@@ -2098,11 +2206,13 @@
       screen: "home",
       profiles: ProfileStore.loadAll(),
       selectedProfileId: ProfileStore.getSelectedId(),
-      highScores: HighScoreStore.load(),
+      selectedDurationMin: loadSelectedDuration(),
+      activeLbTabMin: loadSelectedDuration(),
       lastSavedScoreId: null,
       lastRunWasNewRecord: false,
 
-      // 10-minute run state
+      // Timed run state (5 or 10 minutes)
+      runDurationMin: 10,
       level: 1,
       wordsInLevel: 0,
       score: 0,
@@ -2115,7 +2225,7 @@
       currentWord: null,
       placedLetters: [],
       tiles: [],
-      usedHint: false,
+      hintsUsedInWord: 0,
       hintedTileId: null,
       hintedSlotIndex: null,
       wrongStreak: 0,
@@ -2178,7 +2288,7 @@
       return pick;
     }
 
-    function start10MinRun() {
+    function startTimedRun() {
       const player = activeProfile();
       if (!player) {
         openNewPlayerModal(true);
@@ -2188,6 +2298,8 @@
       clearRoundTimers();
       stopClock();
 
+      state.runDurationMin = state.selectedDurationMin;
+      state.activeLbTabMin = state.runDurationMin;
       state.level = 1;
       state.wordsInLevel = 0;
       state.score = 0;
@@ -2196,7 +2308,7 @@
       state.usedWordsInRun = new Set();
       state.lastSavedScoreId = null;
       state.lastRunWasNewRecord = false;
-      state.runEndTime = Date.now() + RUN_DURATION_MS;
+      state.runEndTime = Date.now() + state.runDurationMin * 60 * 1000;
       state.screen = "playing";
 
       loadWord(pickNextWordForLevel(1), false);
@@ -2238,7 +2350,7 @@
       const letters = Array.from(upperDK(wordObj.word));
       state.placedLetters = letters.map(() => null);
       state.tiles = generateTiles(wordObj, state.level);
-      state.usedHint = false;
+      state.hintsUsedInWord = 0;
       state.hintedTileId = null;
       state.hintedSlotIndex = null;
       state.wrongStreak = 0;
@@ -2356,11 +2468,11 @@
           state.isInputLocked = false;
         }, 400);
       } else {
-        // 2nd wrong guess in a row: reshuffle tiles + listen pause + repeat word aloud + glow hint button
+        // 2nd wrong guess in a row: reshuffle tiles + listen pause + repeat word aloud + glow hint button (if still unused)
         state.stepTimer = setTimeout(() => {
           if (state.screen !== "playing" || state.isCelebrating) return;
           state.isListenPause = true;
-          state.encourageHint = true;
+          state.encourageHint = state.hintsUsedInWord < MAX_HINTS_PER_WORD;
           state.guidanceBanner = "👂 Lyt igen (sidste forsøg!)";
           reshuffleUnusedTiles();
           renderGame();
@@ -2381,7 +2493,8 @@
     }
 
     function requestHint() {
-      if (state.isCelebrating || state.isSkippingWord) return;
+      // Strictly allow at most 1 hint per word so kids can't spam the lightbulb!
+      if (state.isCelebrating || state.isSkippingWord || state.hintsUsedInWord >= MAX_HINTS_PER_WORD) return;
       const w = state.currentWord;
       const slotIdx = activeSlotIndex();
       if (!w || slotIdx === -1) return;
@@ -2396,20 +2509,17 @@
       state.isListenPause = false;
       state.encourageHint = false;
       state.guidanceBanner = "";
-      state.usedHint = true;
 
-      if (state.hintedSlotIndex === slotIdx && state.hintedTileId !== null) {
-        placeTile(match, slotIdx);
-      } else {
-        state.hintedSlotIndex = slotIdx;
-        state.hintedTileId = match.id;
-        renderGame();
-      }
+      // Consume the single hint for this word and clearly highlight the next matching letter tile
+      state.hintsUsedInWord += 1;
+      state.hintedSlotIndex = slotIdx;
+      state.hintedTileId = match.id;
+      renderGame();
     }
 
     function handleWordCompleted() {
       const basePts = state.level * 10;
-      const earned = state.usedHint ? Math.max(5, Math.round(basePts / 2)) : basePts;
+      const earned = state.hintsUsedInWord > 0 ? Math.max(5, Math.round(basePts / 2)) : basePts;
       state.score += earned;
       state.wordsSolved += 1;
       state.wordsInLevel += 1;
@@ -2468,11 +2578,12 @@
       const player = activeProfile();
       let isNewRecord = false;
       if (player && state.score > 0) {
-        isNewRecord = ProfileStore.updateStats(player.id, state.level, state.score);
+        isNewRecord = ProfileStore.updateStats(player.id, state.runDurationMin, state.level, state.score);
         state.profiles = ProfileStore.loadAll();
         const entry = {
           id: "hs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
           profileId: player.id,
+          durationMin: state.runDurationMin,
           name: player.name,
           photoDataUrl: player.photoDataUrl,
           fallbackEmoji: player.fallbackEmoji,
@@ -2482,8 +2593,9 @@
           date: Date.now()
         };
         state.lastSavedScoreId = entry.id;
-        state.highScores = HighScoreStore.record(entry);
+        HighScoreStore.record(entry);
       }
+      state.activeLbTabMin = state.runDurationMin;
       state.lastRunWasNewRecord = isNewRecord;
       state.isCelebrating = false;
       state.screen = "complete";
@@ -2504,7 +2616,6 @@
       stopClock();
       speech.stop();
       state.profiles = ProfileStore.loadAll();
-      state.highScores = HighScoreStore.load();
       state.screen = "home";
       render();
     }
@@ -2544,7 +2655,8 @@
           const card = document.createElement("button");
           card.type = "button";
           card.className = `profile-card ${p.id === state.selectedProfileId ? "selected" : ""}`;
-          const bestLabel = p.bestScore > 0 ? `N${p.bestLevel} · ${p.bestScore}p` : "Ny!";
+          const modeBest = state.selectedDurationMin === 5 ? p.best5 : p.best10;
+          const bestLabel = modeBest && modeBest.score > 0 ? `N${modeBest.level} · ${modeBest.score}p` : "Ny!";
           card.innerHTML = `
             <div class="avatar-circle">${avatarHTML(p)}</div>
             <div class="profile-name">${escapeHtml(p.name)}</div>
@@ -2570,15 +2682,19 @@
         container.appendChild(strip);
       }
 
-      // Mini Top-3 High Score preview on landing page
+      // Duration toggle state
+      document.getElementById("dur5Btn").classList.toggle("active", state.selectedDurationMin === 5);
+      document.getElementById("dur10Btn").classList.toggle("active", state.selectedDurationMin === 10);
+
+      // Mini Top-3 High Score preview on landing page (for the selected 5 or 10 min mode)
       const miniLb = document.getElementById("homeMiniLeaderboard");
-      const top3 = state.highScores.slice(0, 3);
+      const top3 = HighScoreStore.load(state.selectedDurationMin).slice(0, 3);
       if (top3.length > 0) {
         miniLb.classList.remove("hidden");
         const medals = ["🥇", "🥈", "🥉"];
         miniLb.innerHTML = `
           <div class="section-heading" style="font-size:14px;">
-            <span>🏆 Top 3</span>
+            <span>🏆 Top 3 (${state.selectedDurationMin} min)</span>
             <span style="font-size:12px;color:#2B82E6;">Se alle ›</span>
           </div>
           ${top3.map((e, i) => `
@@ -2717,16 +2833,21 @@
         slotsEl.appendChild(slot);
       });
 
-      // Attempt dots + Hint / Next button
+      // Attempt dots + Hint (1 per word!) / Next button
       updateAttemptDotsUI();
       document.getElementById("attemptsPill").classList.toggle("hidden", state.isCelebrating);
       const hintBtn = document.getElementById("hintBtn");
       const nextBtn = document.getElementById("nextWordBtn");
       hintBtn.classList.toggle("hidden", state.isCelebrating || state.isSkippingWord);
       nextBtn.classList.toggle("hidden", !state.isCelebrating);
+      const hintExhausted = state.hintsUsedInWord >= MAX_HINTS_PER_WORD;
       const isHintActive = state.hintedSlotIndex === activeIdx && state.hintedTileId !== null;
-      hintBtn.classList.toggle("btn-hint-active", isHintActive);
-      hintBtn.classList.toggle("btn-hint-encourage", !isHintActive && state.encourageHint);
+      hintBtn.disabled = hintExhausted;
+      hintBtn.classList.toggle("btn-hint", !hintExhausted);
+      hintBtn.classList.toggle("btn-hint-used", hintExhausted);
+      hintBtn.classList.toggle("btn-hint-active", !hintExhausted && isHintActive);
+      hintBtn.classList.toggle("btn-hint-encourage", !hintExhausted && !isHintActive && state.encourageHint);
+      hintBtn.setAttribute("aria-label", hintExhausted ? "Hint brugt på dette ord" : "Få et hint (1 pr. ord)");
 
       // Chunky letter tiles tray
       const tray = document.getElementById("tileTray");
@@ -2782,10 +2903,10 @@
       });
     }
 
-    function renderLeaderboardRows(targetEl, highlightId = null) {
-      const list = state.highScores;
+    function renderLeaderboardRows(targetEl, durationMin = 10, highlightId = null) {
+      const list = HighScoreStore.load(durationMin);
       if (!list.length) {
-        targetEl.innerHTML = `<div style="text-align:center;color:#64748B;padding:18px 8px;font-weight:700;">Ingen rekorder endnu — start en 10-minutters runde og sæt den første! 🏆</div>`;
+        targetEl.innerHTML = `<div style="text-align:center;color:#64748B;padding:18px 8px;font-weight:700;">Ingen rekorder endnu i ${durationMin}-minutters spillet — sæt den første! 🏆</div>`;
         return;
       }
       const medals = ["🥇", "🥈", "🥉"];
@@ -2808,13 +2929,22 @@
       const p = activeProfile();
       document.getElementById("completeAvatar").innerHTML = avatarHTML(p);
       document.getElementById("completeHeadline").textContent = p
-        ? `Flot kæmpet, ${p.name}!`
-        : "Mega godt kæmpet!";
+        ? `Flot kæmpet, ${p.name}! (${state.runDurationMin} min)`
+        : `Mega godt kæmpet! (${state.runDurationMin} min)`;
       document.getElementById("completeRecordBadge").classList.toggle("hidden", !state.lastRunWasNewRecord);
       document.getElementById("resLevel").textContent = String(state.level);
       document.getElementById("resScore").textContent = String(state.score);
       document.getElementById("resWords").textContent = String(state.wordsSolved);
-      renderLeaderboardRows(document.getElementById("completeLeaderboardList"), state.lastSavedScoreId);
+
+      const tabMin = state.activeLbTabMin;
+      document.getElementById("completeLbHeading").textContent = `🏆 High Score · ${tabMin} min`;
+      document.getElementById("compTab5").classList.toggle("active", tabMin === 5);
+      document.getElementById("compTab10").classList.toggle("active", tabMin === 10);
+      renderLeaderboardRows(
+        document.getElementById("completeLeaderboardList"),
+        tabMin,
+        tabMin === state.runDurationMin ? state.lastSavedScoreId : null
+      );
     }
 
     // =========================================================================
@@ -2990,23 +3120,33 @@
       state.selectedProfileId = created.id;
       closeNewPlayerModal();
       renderHome();
-      start10MinRun();
+      startTimedRun();
     }
 
     // =========================================================================
-    // Leaderboard Modal & Parent Overview Sheet
+    // Leaderboard Modal (Dual 5 min / 10 min tabs) & Parent Overview Sheet
     // =========================================================================
-    function openLeaderboardModal() {
-      state.highScores = HighScoreStore.load();
+    function renderLeaderboardModal(tabMin) {
+      state.activeLbTabMin = tabMin;
       const body = document.getElementById("leaderboardModalBody");
-      body.innerHTML = `<div id="lbModalList" style="display:flex;flex-direction:column;gap:8px;"></div>`;
-      renderLeaderboardRows(document.getElementById("lbModalList"));
+      body.innerHTML = `
+        <div class="lb-tabs" role="tablist" aria-label="Vælg High Score liste">
+          <button id="modalTab5" type="button" class="lb-tab ${tabMin === 5 ? "active" : ""}">⏱ 5 minutter</button>
+          <button id="modalTab10" type="button" class="lb-tab ${tabMin === 10 ? "active" : ""}">⏱ 10 minutter</button>
+        </div>
+        <div id="lbModalList" style="display:flex;flex-direction:column;gap:8px;"></div>`;
+      document.getElementById("modalTab5").addEventListener("click", () => renderLeaderboardModal(5));
+      document.getElementById("modalTab10").addEventListener("click", () => renderLeaderboardModal(10));
+      renderLeaderboardRows(document.getElementById("lbModalList"), tabMin);
+    }
+
+    function openLeaderboardModal() {
+      renderLeaderboardModal(state.selectedDurationMin);
       document.getElementById("leaderboardBackdrop").classList.remove("hidden");
     }
 
     function openParentSheet() {
       state.profiles = ProfileStore.loadAll();
-      state.highScores = HighScoreStore.load();
       const c = document.getElementById("parentSheetContent");
 
       const profilesHtml = state.profiles.length
@@ -3016,7 +3156,7 @@
                 <div class="avatar-circle avatar-sm">${avatarHTML(p)}</div>
                 <div>
                   <div style="font-weight:800;">${escapeHtml(p.name)}</div>
-                  <div style="font-size:12px;color:#64748B;">Bedste: Niveau ${p.bestLevel || 1} · ${p.bestScore || 0} point (${p.gamesPlayed || 0} runder)</div>
+                  <div style="font-size:12px;color:#64748B;">5 min: N${p.best5?.level || 0} (${p.best5?.score || 0}p) · 10 min: N${p.best10?.level || 0} (${p.best10?.score || 0}p)</div>
                 </div>
               </div>
               <button data-del-profile="${p.id}" style="border:0;background:#FEE2E2;color:#DC2626;border-radius:10px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer;">Slet</button>
@@ -3027,8 +3167,9 @@
         <div class="p-card">
           <div class="p-label">Regler i denne version</div>
           <div style="font-size:13px;color:#334E68;line-height:1.45;">
-            • Hver runde varer <strong>10 minutter</strong> og starter i Niveau 1.<br/>
+            • Vælg mellem <strong>5 eller 10 minutter</strong> (hver med sin egen High Score-liste).<br/>
             • <strong>4 rigtige ord</strong> giver næste niveau (+25 bonuspoint).<br/>
+            • Hint-pæren kan kun bruges <strong>1 gang pr. ord</strong>.<br/>
             • <strong>3 forkerte gæt i træk</strong> skifter automatisk til et nyt ord med <strong>0 point</strong>.<br/>
             • Indeholder <strong>${WORD_BANK.length} validerede danske ord</strong> (inkl. 12 navne).
           </div>
@@ -3039,7 +3180,7 @@
           ${profilesHtml}
         </div>
 
-        <button id="clearHighScoresBtn" class="p-reset-btn">Nulstil High Score-liste</button>
+        <button id="clearHighScoresBtn" class="p-reset-btn">Nulstil begge High Score-lister</button>
       `;
 
       c.querySelectorAll("[data-del-profile]").forEach(btn => {
@@ -3056,9 +3197,8 @@
       });
 
       document.getElementById("clearHighScoresBtn").addEventListener("click", () => {
-        if (confirm("Vil du slette alle rekorder på High Score-listen?")) {
+        if (confirm("Vil du slette alle rekorder på både 5- og 10-minutters High Score-listerne?")) {
           HighScoreStore.clear();
-          state.highScores = [];
           openParentSheet();
           renderHome();
         }
@@ -3070,8 +3210,27 @@
     // =========================================================================
     // Event Listeners
     // =========================================================================
-    document.getElementById("playBtn").addEventListener("click", start10MinRun);
-    document.getElementById("playAgainBtn").addEventListener("click", start10MinRun);
+    document.getElementById("dur5Btn").addEventListener("click", () => {
+      state.selectedDurationMin = 5;
+      saveSelectedDuration(5);
+      renderHome();
+    });
+    document.getElementById("dur10Btn").addEventListener("click", () => {
+      state.selectedDurationMin = 10;
+      saveSelectedDuration(10);
+      renderHome();
+    });
+    document.getElementById("compTab5").addEventListener("click", () => {
+      state.activeLbTabMin = 5;
+      renderComplete();
+    });
+    document.getElementById("compTab10").addEventListener("click", () => {
+      state.activeLbTabMin = 10;
+      renderComplete();
+    });
+
+    document.getElementById("playBtn").addEventListener("click", startTimedRun);
+    document.getElementById("playAgainBtn").addEventListener("click", startTimedRun);
     document.getElementById("completeHomeBtn").addEventListener("click", returnHomeDirect);
 
     document.getElementById("gameHomeBtn").addEventListener("click", () => {

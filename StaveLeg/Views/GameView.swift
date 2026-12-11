@@ -290,40 +290,43 @@ struct GameView: View {
                 .transition(.scale(scale: 0.7).combined(with: .opacity))
                 .accessibilityLabel("Næste ord")
             } else {
+                let hintUsed = viewModel.usedHintInCurrentRound
                 Button {
                     viewModel.requestHint()
                 } label: {
                     Image(
-                        systemName: viewModel.isHintActiveForCurrentSlot
-                            ? "lightbulb.max.fill"
-                            : "lightbulb.fill"
+                        systemName: hintUsed
+                            ? "lightbulb.slash.fill"
+                            : (viewModel.isHintActiveForCurrentSlot ? "lightbulb.max.fill" : "lightbulb.fill")
                     )
                     .font(.system(size: 27, weight: .bold))
                     .foregroundStyle(.white)
                     .symbolEffect(.bounce, value: viewModel.hintTapTrigger)
                     .frame(width: buttonSize, height: buttonSize)
                 }
+                .disabled(hintUsed)
                 .buttonStyle(
                     ChunkyCircleButtonStyle(
-                        fill: AppTheme.hintGold,
-                        shadowColor: AppTheme.hintGoldShadow,
+                        fill: hintUsed ? AppTheme.tileLedge : AppTheme.hintGold,
+                        shadowColor: hintUsed ? AppTheme.slotEmptyBorder : AppTheme.hintGoldShadow,
                         depth: 5
                     )
                 )
+                .opacity(hintUsed ? 0.6 : 1.0)
                 .shadow(
-                    color: (viewModel.isHintActiveForCurrentSlot || viewModel.encourageHintButton)
+                    color: (!hintUsed && (viewModel.isHintActiveForCurrentSlot || viewModel.encourageHintButton))
                         ? AppTheme.hintGold.opacity(0.65)
                         : .clear,
                     radius: viewModel.encourageHintButton ? 14 : 10,
                     y: 2
                 )
-                .scaleEffect(viewModel.encourageHintButton ? 1.10 : 1.0)
+                .scaleEffect((!hintUsed && viewModel.encourageHintButton) ? 1.10 : 1.0)
                 .animation(.easeInOut(duration: 0.45), value: viewModel.encourageHintButton)
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
                 .accessibilityLabel(
-                    viewModel.isHintActiveForCurrentSlot
-                        ? "Sæt bogstavet ind"
-                        : "Få et hint"
+                    hintUsed
+                        ? "Hint brugt på dette ord"
+                        : "Få et hint (1 pr. ord)"
                 )
             }
         }

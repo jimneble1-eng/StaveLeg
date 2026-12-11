@@ -1,4 +1,4 @@
-const CACHE_NAME = "staveleg-pwa-v5";
+const CACHE_NAME = "staveleg-pwa-v6";
 const ASSETS = [
   "./",
   "./index.html",

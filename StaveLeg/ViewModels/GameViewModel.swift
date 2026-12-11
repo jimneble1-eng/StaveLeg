@@ -172,11 +172,10 @@ final class GameViewModel {
         }
     }
 
-    /// Lightbulb hint scaffolding:
-    /// - 1st tap for the active slot: highlights and gently bounces a matching letter tile below.
-    /// - 2nd tap for the same slot: automatically places the next correct letter into the slot.
+    /// Lightbulb hint scaffolding: strictly limited to ONCE per word so kids can't spam hints.
     func requestHint() {
         guard !isCelebratingWord,
+              !usedHintInCurrentRound,
               let word = currentWord,
               let targetSlot = activeSlotIndex else { return }
 
@@ -198,13 +197,9 @@ final class GameViewModel {
         usedHintInCurrentRound = true
         hintTapTrigger += 1
 
-        if hintedSlotIndex == targetSlot, hintedTileID != nil {
-            placeTile(matchingTile, at: targetSlot)
-        } else {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                hintedSlotIndex = targetSlot
-                hintedTileID = matchingTile.id
-            }
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+            hintedSlotIndex = targetSlot
+            hintedTileID = matchingTile.id
         }
     }
 
@@ -373,7 +368,7 @@ final class GameViewModel {
                 // 3+ consecutive wrong guesses on the same slot: break brute-force guessing gently.
                 withAnimation(.spring(response: 0.42, dampingFraction: 0.76)) {
                     self.isListenPauseActive = true
-                    self.encourageHintButton = true
+                    self.encourageHintButton = !self.usedHintInCurrentRound
                     self.gentleGuidanceBanner = "👂 Lyt og prøv igen"
                     self.hintedTileID = nil
                     self.hintedSlotIndex = nil
